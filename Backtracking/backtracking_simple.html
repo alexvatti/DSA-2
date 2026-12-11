@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtracking, the simple way</title>
+<style>
+  :root { --bg:#d9dce1; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --blue:#2563eb; --green:#16a34a; --amber:#d97706; --red:#dc2626; --soft:#f3f4f6; --line:#cbd5e1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  main { max-width:1700px; margin:0 auto; padding:28px 28px 70px; }
+
+  .hero { background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0ea5e9); color:#fff; border-radius:20px; padding:38px 42px; box-shadow:0 10px 30px rgba(30,58,138,.28); margin-bottom:26px; }
+  .hero h1 { margin:0 0 8px; font-size:2.6rem; letter-spacing:-.5px; }
+  .hero p { margin:0; font-size:1.25rem; opacity:.95; max-width:900px; }
+
+  .card { background:var(--card); border-radius:18px; padding:26px 30px; margin-bottom:26px; box-shadow:0 4px 16px rgba(15,23,42,.08); }
+  h2 { margin:0 0 14px; font-size:1.55rem; display:flex; align-items:center; gap:10px; }
+  h2 .n { background:var(--blue); color:#fff; width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; }
+  code { background:var(--soft); padding:2px 7px; border-radius:6px; font-size:.92em; }
+  .big { font-size:1.2rem; }
+
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px) { .three { grid-template-columns:1fr; } }
+  .step { border-radius:16px; padding:22px; color:#fff; }
+  .step .ic { font-size:2.2rem; }
+  .step h3 { margin:6px 0 4px; font-size:1.3rem; }
+  .step p { margin:0; opacity:.95; }
+  .s1 { background:linear-gradient(135deg,#2563eb,#3b82f6); }
+  .s2 { background:linear-gradient(135deg,#16a34a,#22c55e); }
+  .s3 { background:linear-gradient(135deg,#d97706,#f59e0b); }
+
+  .demo { display:grid; grid-template-columns:2fr 1fr; gap:26px; }
+  @media (max-width:1000px) { .demo { grid-template-columns:1fr; } }
+  .treebox { background:var(--soft); border-radius:14px; padding:10px; }
+  svg { width:100%; height:auto; display:block; }
+  .edge { stroke:#9ca3af; stroke-width:2.5; }
+  .node circle { fill:#e5e7eb; stroke:#9ca3af; stroke-width:2.5; transition:all .2s; }
+  .node text { font-weight:700; font-size:17px; text-anchor:middle; dominant-baseline:central; fill:#374151; pointer-events:none; }
+  .node.active circle { fill:#bfdbfe; stroke:var(--blue); stroke-width:4; }
+  .node.onpath circle { fill:#dbeafe; stroke:var(--blue); }
+  .node.saved circle { fill:#bbf7d0; stroke:var(--green); stroke-width:4; }
+  .node.dead circle { fill:#fde68a; stroke:var(--amber); stroke-width:4; }
+  .node.done circle { fill:#e5e7eb; stroke:#6b7280; }
+  .node.saved text, .node.dead text { fill:#111; }
+  .lbl { font-size:12px; fill:#6b7280; text-anchor:middle; }
+
+  .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  button { background:var(--blue); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:.95rem; cursor:pointer; box-shadow:0 2px 6px rgba(37,99,235,.3); }
+  button.sec { background:#e5e7eb; color:#374151; box-shadow:none; }
+  button:hover { filter:brightness(1.08); }
+  .panel { background:var(--soft); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  .panel h4 { margin:0 0 8px; font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .stack { display:flex; flex-direction:column-reverse; gap:6px; min-height:40px; }
+  .fr { background:#fff; border:2px solid var(--line); border-radius:10px; padding:6px 12px; font-family:ui-monospace,monospace; font-size:.9rem; }
+  .fr.top { border-color:var(--blue); box-shadow:0 0 0 3px #bfdbfe; }
+  .msg { font-size:1.05rem; min-height:56px; }
+  .chip { display:inline-block; background:#bbf7d0; border:2px solid var(--green); border-radius:999px; padding:1px 12px; margin:2px; font-weight:700; }
+
+  .rules { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  @media (max-width:1100px) { .rules { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px) { .rules { grid-template-columns:1fr; } }
+  .rule { background:var(--soft); border-radius:14px; padding:16px; border-top:5px solid var(--blue); }
+  .rule:nth-child(2) { border-color:var(--green); } .rule:nth-child(3) { border-color:var(--amber); } .rule:nth-child(4) { border-color:#8b5cf6; }
+  .rule b { display:block; margin-bottom:4px; font-size:1.05rem; }
+
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  @media (max-width:1000px) { .two { grid-template-columns:1fr; } }
+  pre { background:#111827; color:#e5e7eb; padding:18px 20px; border-radius:14px; overflow:auto; font-size:.92rem; margin:0; }
+  pre .c { color:#9ca3af; } pre .k { color:#60a5fa; } pre .g { color:#4ade80; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); }
+  th { background:var(--soft); }
+  .pgbadge { display:inline-block; border-radius:999px; padding:2px 14px; font-weight:700; color:#fff; margin-right:8px; }
+  .pgmini { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  .pgmini span { background:#e0e7ff; border:2px solid #6366f1; border-radius:8px; padding:2px 12px; font-family:ui-monospace,monospace; font-weight:700; }
+  .pgmini span.stop { background:#fecaca; border-color:#dc2626; }
+  .pgmini span.skip { background:#f3f4f6; border-color:#d1d5db; color:#9ca3af; text-decoration:line-through; }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="hero">
+    <h1>Backtracking, the simple way</h1>
+    <p>Try a choice. If it leads nowhere, <b>undo it</b> and try the next one. That's all it is.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span> The idea in everyday words</h2>
+    <p class="big">You are in a maze. At every fork you pick a path. At a dead end you do <b>not</b> go back to the start.
+       You go back to the <b>last fork</b> and take a different path. Backtracking does exactly this with code.</p>
+    <div class="three">
+      <div class="step s1"><div class="ic">👉</div><h3>1. Choose</h3><p>Pick one option and add it to your answer so far.</p></div>
+      <div class="step s2"><div class="ic">🔍</div><h3>2. Explore</h3><p>Keep going from there, by calling the same function again.</p></div>
+      <div class="step s3"><div class="ic">↩️</div><h3>3. Un-choose</h3><p>Dead end or finished? Undo the pick, go back, and try the next option.</p></div>
+    </div>
+  </div>
+
+  <div class="card" id="progress">
+    <h2><span class="n">1b</span> From a plain loop to backtracking, in 4 steps</h2>
+    <p class="big">Same loop, but who is in control changes at every step. Click the steps in order.</p>
+    <div class="controls" id="pgTabs">
+      <button data-s="1">1. Plain loop</button>
+      <button class="sec" data-s="2">2. Loop + return</button>
+      <button class="sec" data-s="3">3. Loop + recursion (stack)</button>
+      <button class="sec" data-s="4">4. Backtracking</button>
+    </div>
+    <div class="panel" id="pgWho" style="font-size:1.1rem"></div>
+    <div class="two">
+      <div><pre id="pgCode" style="font-size:.9rem"></pre></div>
+      <div id="pgBody"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span> See it happen: pick 2 letters from A, B, C</h2>
+    <p>Each circle is a partial answer. The search goes <b>deep first</b>, saves finished answers (green), and backs up at dead ends (amber).
+       The right side shows the <b>stack</b>: the chain of choices you can still back out of.</p>
+    <div class="controls">
+      <button id="next">Next ▶</button>
+      <button class="sec" id="prev">◀ Prev</button>
+      <button class="sec" id="auto">Auto-play</button>
+      <button class="sec" id="reset">Reset</button>
+      <span id="info" style="color:var(--muted)"></span>
+    </div>
+    <div class="demo">
+      <div class="treebox"><svg viewBox="0 0 760 330" id="tree"></svg></div>
+      <div>
+        <div class="panel"><h4>What just happened</h4><div class="msg" id="msg"></div></div>
+        <div class="panel"><h4>Stack (top = where you are)</h4><div class="stack" id="stack"></div></div>
+        <div class="panel"><h4>Answers saved</h4><div id="saved">&nbsp;</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span> Four simple rules to remember</h2>
+    <div class="rules">
+      <div class="rule"><b>🔁 The loop lists options</b>The <code>for</code> loop only counts through the choices. It does not decide anything else.</div>
+      <div class="rule"><b>🧭 <code>start</code> avoids repeats</b>Each call begins at <code>i + 1</code>, so you never go back to a pick that is already decided. "AB" is found, but "BA" is not.</div>
+      <div class="rule"><b>🛑 <code>return</code> controls the search</b>It stops a branch when you are finished (save the answer) or when it can't work (prune).</div>
+      <div class="rule"><b>📚 The stack remembers</b>When a child returns, the parent's loop continues from where it paused. That is the "back" in backtracking.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span> The math: combination vs permutation (nCr vs nPr)</h2>
+    <p class="big">Both choose <b>r</b> items out of <b>n</b>. The only difference: does the <b>order</b> matter?</p>
+    <div class="two">
+      <div class="rule" style="border-color:#2563eb">
+        <b>Combination: nCr (order does NOT matter)</b>
+        <p style="margin:4px 0">AB and BA are the <b>same</b> group, so count it once.</p>
+        <p style="margin:4px 0"><code>nCr = n! / ( r! × (n − r)! )</code></p>
+        <p style="margin:4px 0">Example: 3C2 = 3! / (2! × 1!) = 6 / 2 = <b>3</b> → AB, AC, BC</p>
+      </div>
+      <div class="rule" style="border-color:#8b5cf6">
+        <b>Permutation: nPr (order DOES matter)</b>
+        <p style="margin:4px 0">AB and BA are <b>different</b>, so count both.</p>
+        <p style="margin:4px 0"><code>nPr = n! / (n − r)!</code></p>
+        <p style="margin:4px 0">Example: 3P2 = 3! / 1! = <b>6</b> → AB, BA, AC, CA, BC, CB</p>
+      </div>
+    </div>
+    <p class="big" style="margin-top:14px">The link: <code>nPr = nCr × r!</code>. Every group of r items can be arranged in r! orders (2! = 2 for AB → AB, BA). So 3 × 2 = 6.</p>
+
+    <h3 style="margin:18px 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Try it: choose n and r, then watch the backtracking produce both</h3>
+    <div class="controls">
+      <label>n (letters) = <b id="nv">3</b> <input type="range" id="nr" min="1" max="6" value="3"></label>
+      <label>r (pick) = <b id="rv">2</b> <input type="range" id="rr" min="1" max="6" value="2"></label>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h4>Combination: nCr</h4>
+        <div class="big" id="cform"></div>
+        <div id="clist" style="margin-top:8px;max-height:200px;overflow:auto"></div>
+      </div>
+      <div class="panel">
+        <h4>Permutation: nPr</h4>
+        <div class="big" id="pform"></div>
+        <div id="plist" style="margin-top:8px;max-height:200px;overflow:auto"></div>
+      </div>
+    </div>
+    <div class="panel"><h4>Link</h4><div class="big" id="link"></div></div>
+
+    <h3 style="margin:18px 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">How the backtracking code differs</h3>
+    <div class="two">
+<pre><span class="c"># COMBINATION: nCr</span>
+<span class="k">def</span> comb(start, path):
+    <span class="k">if</span> len(path) == r: save(path); <span class="k">return</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="g">start</span>, n):     <span class="c"># only LATER letters</span>
+        path.append(L[i])
+        comb(<span class="g">i + 1</span>, path)       <span class="c"># never look back</span>
+        path.pop()</pre>
+<pre><span class="c"># PERMUTATION: nPr</span>
+<span class="k">def</span> perm(path):
+    <span class="k">if</span> len(path) == r: save(path); <span class="k">return</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="g">n</span>):             <span class="c"># ALL letters, every time</span>
+        <span class="k">if</span> <span class="g">used[i]</span>: <span class="k">continue</span>      <span class="c"># ...except ones already used</span>
+        used[i] = True; path.append(L[i])
+        perm(path)
+        path.pop(); used[i] = False</pre>
+    </div>
+    <table style="margin-top:14px">
+      <tr><th></th><th>Combination (nCr)</th><th>Permutation (nPr)</th></tr>
+      <tr><td>Order matters?</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Loop range</td><td><code>range(start, n)</code></td><td><code>range(n)</code></td></tr>
+      <tr><td>Avoid repeats with</td><td><b><code>start</code></b> (pass <code>i + 1</code>)</td><td><b><code>used[]</code></b> array</td></tr>
+      <tr><td>Why</td><td><code>start</code> forbids going back, so BA is never built</td><td>going back is allowed, only already-used letters are skipped</td></tr>
+      <tr><td>Leaves in the tree</td><td>n! / (r!(n−r)!)</td><td>n! / (n−r)!</td></tr>
+      <tr><td>LeetCode</td><td>Combinations, <b>Binary Watch 401</b>, Subsets, <b>Subset XOR 1863</b></td><td>Permutations</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span> Where is the <code>for</code> loop? Loop in loop vs backtracking</h2>
+    <p class="big">To pick <b>2</b> letters you can write <b>2 nested loops</b>. To pick <b>3</b>, write <b>3 nested loops</b>. Backtracking is the <b>same nested loops</b>, but written <b>once</b>, and the recursion creates one more level each time it calls itself.</p>
+    <div class="two">
+<pre><span class="c"># Loop in loop: pick 2 (depth fixed in the code)</span>
+<span class="k">for</span> i <span class="k">in</span> range(n):
+    <span class="k">for</span> j <span class="k">in</span> range(i + 1, n):
+        save(L[i] + L[j])
+
+<span class="c"># pick 3 means writing a THIRD loop by hand:</span>
+<span class="k">for</span> i <span class="k">in</span> range(n):
+    <span class="k">for</span> j <span class="k">in</span> range(i + 1, n):
+        <span class="k">for</span> k <span class="k">in</span> range(j + 1, n):
+            save(L[i] + L[j] + L[k])</pre>
+<pre><span class="c"># Backtracking: ONE loop, any depth</span>
+<span class="k">def</span> comb(start, path):
+    <span class="k">if</span> len(path) == r: save(path); <span class="k">return</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="g">start</span>, n):   <span class="c"># this one line is every loop level</span>
+        path.append(L[i])
+        comb(<span class="g">i + 1</span>, path)       <span class="c"># calling = "open one more nested loop"</span>
+        path.pop()</pre>
+    </div>
+    <p class="big" style="margin-top:14px"><b>So where is the <code>for</code> loop?</b> It is in <b>every frame</b> on the call stack. Frame 0 is the outer loop, frame 1 is the loop inside it, frame 2 is the one inside that. Each level's <code>range(start, n)</code> uses <code>start = i + 1</code> from the level above, exactly like <code>range(i + 1, n)</code> in the nested version.</p>
+
+    <h3 style="margin:18px 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Try it: choose r (with n = 5) and see both versions give the same answers</h3>
+    <div class="controls"><label>r (pick) = <b id="lr">3</b> <input type="range" id="lrr" min="1" max="5" value="3"></label><span id="lsame"></span></div>
+    <div class="two">
+      <div>
+        <div class="panel"><h4>Loop in loop (code that had to be written for this r)</h4><pre id="nestCode" style="font-size:.85rem"></pre></div>
+      </div>
+      <div>
+        <div class="panel"><h4>Backtracking: each stack frame owns one loop</h4><div id="frames"></div></div>
+      </div>
+    </div>
+    <table style="margin-top:6px">
+      <tr><th></th><th>Loop in loop</th><th>Backtracking</th></tr>
+      <tr><td>Where is the <code>for</code>?</td><td>In the source code: one written line per level</td><td>In every <b>stack frame</b>: the same line, run at each depth</td></tr>
+      <tr><td>Depth (r) is decided</td><td>When you <b>write</b> the code</td><td>When you <b>run</b> it (<code>len(path) == r</code>)</td></tr>
+      <tr><td>r changes (e.g. <code>turnedOn</code>)</td><td>Impossible. You'd rewrite the code for every r.</td><td>Works. Same code for any r.</td></tr>
+      <tr><td>Loop variables live in</td><td><code>i, j, k</code> in one function</td><td>Each frame's own <code>i</code> and <code>start</code></td></tr>
+      <tr><td>Going back a level</td><td>The inner loop simply ends</td><td><code>return</code>, then the parent's loop resumes</td></tr>
+      <tr><td>Stopping a bad branch early</td><td>Awkward (<code>break</code> only leaves one loop)</td><td>Easy: one <code>return</code></td></tr>
+      <tr><td>Result</td><td>Same combinations</td><td>Same combinations</td></tr>
+    </table>
+    <p class="big" style="margin-top:12px"><b>Remember:</b> <b>backtracking = nested for loops whose depth is decided while the program runs.</b> Binary Watch needs this because <code>turnedOn</code> can be anything from 0 to 10.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">6</span> The code, and when to use it</h2>
+    <div class="two">
+<pre><span class="k">def</span> pick2(start, path):
+    <span class="k">if</span> len(path) == 2:        <span class="c"># finished</span>
+        result.append(path)
+        <span class="k">return</span>                  <span class="c"># go back to caller</span>
+    <span class="k">for</span> i <span class="k">in</span> range(start, 3):
+        path.append(L[i])         <span class="g"># 1. choose</span>
+        pick2(i + 1, path)        <span class="g"># 2. explore</span>
+        path.pop()                <span class="g"># 3. un-choose</span></pre>
+      <table>
+        <tr><th>If the problem says…</th><th>Think</th></tr>
+        <tr><td>"find <b>all</b> combinations / subsets"</td><td>backtracking</td></tr>
+        <tr><td>"generate <b>all</b> permutations"</td><td>backtracking</td></tr>
+        <tr><td>"is there <b>any</b> arrangement that works"</td><td>backtracking (stop at first)</td></tr>
+        <tr><td>small input (n up to about 20)</td><td>fine, since the worst case is exponential</td></tr>
+        <tr><td>example: <b>Binary Watch (LeetCode 401)</b></td><td>choose <i>k</i> of 10 LEDs, which is 10Ck combinations</td></tr>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Tree for "pick 2 of A,B,C" (start rule: each child only uses later letters).
+const NODES = {
+  '':   {x:380, y:40,  label:'[ ]'},
+  'A':  {x:140, y:150, label:'A'},   'B': {x:380, y:150, label:'B'}, 'C': {x:620, y:150, label:'C'},
+  'AB': {x:60,  y:270, label:'AB'},  'AC':{x:220, y:270, label:'AC'}, 'BC':{x:380, y:270, label:'BC'},
+};
+const L = ['A','B','C'];
+
+// Record the real backtracking run as events.
+const EV = [];
+(function bt(start, path) {
+  const key = path.join('');
+  EV.push({t:'enter', key, msg: key ? `<b>Choose</b> ${path[path.length-1]}. Path is now <b>${key}</b>.` : `Start with an empty path.`});
+  if (path.length === 2) {
+    EV.push({t:'save', key, msg:`Path has 2 letters, so <b>save ${key}</b> and <b>return</b> to the caller.`});
+    return;
+  }
+  let tried = 0;
+  for (let i = start; i < 3; i++) {
+    tried++;
+    bt(i + 1, [...path, L[i]]);
+    EV.push({t:'back', key, msg:`Back at <b>${key || '[ ]'}</b>. The loop <b>resumes</b> and tries the next letter.`});
+  }
+  if (!tried) EV.push({t:'dead', key, msg:`<b>${key}</b> is a dead end: no letters are left after it. <b>Un-choose</b> and go back.`});
+})(0, []);
+
+// Build SVG
+const svg = document.getElementById('tree');
+const kids = {'':['A','B','C'], 'A':['AB','AC'], 'B':['BC'], 'C':[]};
+let html = '';
+for (const p in kids) kids[p].forEach(c => html += `<line class="edge" x1="${NODES[p].x}" y1="${NODES[p].y}" x2="${NODES[c].x}" y2="${NODES[c].y}"/>`);
+html += `<text class="lbl" x="560" y="85">start = 0: A, B or C</text><text class="lbl" x="120" y="215">start = 1</text><text class="lbl" x="440" y="215">start = 2</text><text class="lbl" x="620" y="215">start = 3: nothing left</text>`;
+for (const k in NODES) html += `<g class="node" id="n_${k || 'root'}"><circle cx="${NODES[k].x}" cy="${NODES[k].y}" r="26"/><text x="${NODES[k].x}" y="${NODES[k].y}">${NODES[k].label}</text></g>`;
+svg.innerHTML = html;
+const el = k => document.getElementById('n_' + (k || 'root'));
+
+let pos = 0, timer = null;
+function render() {
+  Object.keys(NODES).forEach(k => el(k).setAttribute('class', 'node'));
+  const saved = [];
+  for (let n = 0; n < pos; n++) {
+    const e = EV[n];
+    if (e.t === 'save') { saved.push(e.key); el(e.key).classList.add('saved'); }
+    if (e.t === 'dead') el(e.key).classList.add('dead');
+  }
+  // stack = chain of nodes from the root to the current node
+  const cur = pos > 0 ? EV[pos - 1] : null;
+  const curKey = cur ? cur.key : '';
+  const chain = ['']; for (let i = 0; i < curKey.length; i++) chain.push(curKey.slice(0, i + 1));
+  if (cur) {
+    chain.forEach(k => { if (!el(k).classList.contains('saved') && !el(k).classList.contains('dead')) el(k).classList.add('onpath'); });
+    if (!el(curKey).classList.contains('saved') && !el(curKey).classList.contains('dead')) el(curKey).classList.add('active');
+  }
+  document.getElementById('stack').innerHTML = cur ? chain.map((k, i) =>
+    `<div class="fr${i === chain.length - 1 ? ' top' : ''}">pick2(path = [${k.split('').join(', ')}])</div>`).join('') : '<span style="color:#6b7280">(empty)</span>';
+  document.getElementById('msg').innerHTML = cur ? cur.msg : 'Press <b>Next ▶</b> to start.';
+  document.getElementById('saved').innerHTML = saved.length ? saved.map(s => `<span class="chip">${s}</span>`).join('') : '<span style="color:#6b7280">none yet</span>';
+  document.getElementById('info').textContent = `step ${pos} / ${EV.length}`;
+}
+const go = d => { pos = Math.max(0, Math.min(EV.length, pos + d)); render(); return pos < EV.length; };
+const stop = () => { clearInterval(timer); timer = null; document.getElementById('auto').textContent = 'Auto-play'; };
+document.getElementById('next').onclick = () => go(1);
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('reset').onclick = () => { stop(); pos = 0; render(); };
+document.getElementById('auto').onclick = () => {
+  if (timer) return stop();
+  if (pos >= EV.length) pos = 0;
+  document.getElementById('auto').textContent = 'Pause';
+  timer = setInterval(() => { if (!go(1)) stop(); }, 1100);
+};
+render();
+
+// ---- section 4: nCr vs nPr ----
+(function () {
+  const $ = id => document.getElementById(id);
+  const f = n => n <= 1 ? 1 : n * f(n - 1);
+  const chips = (arr, cls) => arr.slice(0, 120).map(x => `<span class="chip" style="${cls}">${x}</span>`).join('') + (arr.length > 120 ? ` <span style="color:#6b7280">… +${arr.length - 120} more</span>` : '');
+  function draw() {
+    const n = +$('nr').value; let r = +$('rr').value;
+    if (r > n) { r = n; $('rr').value = r; }
+    $('nv').textContent = n; $('rv').textContent = r;
+    const L = 'ABCDEF'.slice(0, n).split('');
+    const combs = [], perms = [];
+    (function comb(start, path) {
+      if (path.length === r) { combs.push(path.join('')); return; }
+      for (let i = start; i < n; i++) { path.push(L[i]); comb(i + 1, path); path.pop(); }
+    })(0, []);
+    const used = L.map(() => false);
+    (function perm(path) {
+      if (path.length === r) { perms.push(path.join('')); return; }
+      for (let i = 0; i < n; i++) { if (used[i]) continue; used[i] = true; path.push(L[i]); perm(path); path.pop(); used[i] = false; }
+    })([]);
+    const nCr = f(n) / (f(r) * f(n - r)), nPr = f(n) / f(n - r);
+    $('cform').innerHTML = `${n}C${r} = ${n}! / (${r}! × ${n - r}!) = <b>${nCr}</b> &nbsp;<span style="color:#6b7280">(backtracking found ${combs.length})</span>`;
+    $('pform').innerHTML = `${n}P${r} = ${n}! / ${n - r}! = <b>${nPr}</b> &nbsp;<span style="color:#6b7280">(backtracking found ${perms.length})</span>`;
+    $('clist').innerHTML = chips(combs, '');
+    $('plist').innerHTML = chips(perms, 'background:#ede9fe;border-color:#8b5cf6');
+    $('link').innerHTML = `${n}P${r} = ${n}C${r} × ${r}! = ${nCr} × ${f(r)} = <b>${nCr * f(r)}</b> ${nCr * f(r) === nPr ? '✓' : '✗'}`;
+  }
+  $('nr').oninput = draw; $('rr').oninput = draw; draw();
+})();
+
+// ---- section 5: loop in loop vs backtracking ----
+(function () {
+  const $ = id => document.getElementById(id), n = 5, L = 'ABCDE'.split('');
+  const names = ['i', 'j', 'k', 'm', 'p'];
+  function draw() {
+    const r = +$('lrr').value; $('lr').textContent = r;
+    // generate the nested-loop source for this r, and run it
+    let src = '', body = '', ind = '';
+    for (let d = 0; d < r; d++) {
+      const lo = d === 0 ? '0' : names[d - 1] + ' + 1';
+      src += `${ind}for ${names[d]} in range(${lo}, n):\n`; ind += '    ';
+    }
+    src += ind + 'save(' + names.slice(0, r).map(v => 'L[' + v + ']').join(' + ') + ')';
+    $('nestCode').textContent = src;
+    let js = '', closes = '';
+    for (let d = 0; d < r; d++) { js += `for (let ${names[d]} = ${d === 0 ? 0 : names[d - 1] + ' + 1'}; ${names[d]} < n; ${names[d]}++) {`; closes += '}'; }
+    js += 'out.push(' + names.slice(0, r).map(v => 'L[' + v + ']').join(' + ') + ');' + closes;
+    const out = []; new Function('n', 'L', 'out', js)(n, L, out);
+    const bt = [];
+    (function comb(start, path) {
+      if (path.length === r) { bt.push(path.join('')); return; }
+      for (let i = start; i < n; i++) { path.push(L[i]); comb(i + 1, path); path.pop(); }
+    })(0, []);
+    const same = out.join() === bt.join();
+    $('lsame').innerHTML = `<b style="color:${same ? '#16a34a' : '#dc2626'}">${same ? '✓' : '✗'} both give ${out.length} answers${same ? ', identical and in the same order' : ' (different!)'}</b>`;
+    let fr = '';
+    for (let d = 0; d < r; d++) {
+      fr += `<div class="fr${d === r - 1 ? ' top' : ''}" style="margin-left:${d * 22}px;margin-bottom:6px">frame ${d}: <b>for i in range(${d === 0 ? 0 : 'start'}, ${n})</b> <span style="color:#6b7280">= loop level ${d + 1} (${names[d]})</span></div>`;
+    }
+    fr += `<div class="fr" style="margin-left:${r * 22}px;background:#f0fdf4;border-color:#16a34a">frame ${r}: len(path) == ${r} → save, return (no loop)</div>`;
+    $('frames').innerHTML = fr + `<div style="margin-top:8px;color:#6b7280">${r} loop${r > 1 ? 's' : ''} nested, made by ${r} recursive calls.</div>`;
+  }
+  $('lrr').oninput = draw; draw();
+})();
+
+// ---- section 1b: loop -> return -> recursion -> backtracking ----
+(function () {
+  const $ = id => document.getElementById(id);
+  const hl = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const WHO = {
+    1: '<span class="pgbadge" style="background:#2563eb">THE LOOP is in control</span> <code>range(1, 10)</code> decides everything: i = 1, 2, 3 … 9, one after another.',
+    2: '<span class="pgbadge" style="background:#dc2626">THE RETURN is in control</span> The moment <code>return 0</code> runs, the whole function ends. The loop has no say.',
+    3: '<span class="pgbadge" style="background:#7c3aed">RECURSION + THE STACK are in control</span> The <code>return</code> now lives in a <b>child</b>. It ends only the child. The parent loop waits, then continues from its saved <code>i</code>.',
+    4: '<span class="pgbadge" style="background:#16a34a">BACKTRACKING</span> Step 3, plus <b>choose</b> (add to path) before the call and <b>un-choose</b> (remove) after it returns.',
+  };
+  const CODE = {
+    1: 'for i in range(1, 10):\n    print(i)\n\n# the loop counts. Nothing can stop it.',
+    2: 'def f():\n    for i in range(1, 10):\n        print(i)\n        return 0     # <- takes over\n',
+    3: 'def go(start):\n    for i in range(start, 4):\n        go(i + 1)               # loop PAUSES here\n    return                      # ends only THIS call\n\ngo(?)    # initial call: YOU choose the value of start (below)',
+    4: 'def go(start, path):\n    if len(path) == 2:\n        save(path); return\n    for i in range(start, 4):\n        path.append(i)    # choose\n        go(i + 1, path)   # explore\n        path.pop()        # un-choose\n\ngo(?, [])    # initial call: YOU choose the value of start (below)',
+  };
+  let step = 1, st = null;
+
+  function body1() {
+    return `<div class="panel"><h4>Output</h4><div class="pgmini">${[1,2,3,4,5,6,7,8,9].map(i => `<span>${i}</span>`).join('')}</div>
+      <div>The loop ran <b>9 times</b> because <code>range(1, 10)</code> says so.</div></div>`;
+  }
+  function body2() {
+    return `<div class="panel"><h4>Pick where the return is</h4>
+      <div class="controls"><select id="pgRet"><option value="first">return 0 on every pass (as in the code)</option><option value="four">return 0 only when i == 4</option><option value="none">no return at all</option></select></div>
+      <div id="pgRetOut"></div></div>`;
+  }
+  function runRet() {
+    const m = $('pgRet').value, out = [], skipped = [];
+    let stopped = null;
+    for (let i = 1; i < 10; i++) {
+      if (stopped !== null) { skipped.push(i); continue; }
+      out.push(i);
+      if (m === 'first' || (m === 'four' && i === 4)) stopped = i;
+    }
+    $('pgRetOut').innerHTML = `<div class="pgmini">${out.map((i, k) => `<span class="${k === out.length - 1 && stopped !== null ? 'stop' : ''}">${i}</span>`).join('')}${skipped.map(i => `<span class="skip">${i}</span>`).join('')}</div>
+      <div>${stopped === null ? 'No return, so the loop controls it: it runs all 9 passes.' : `<b>return 0</b> ran at i = ${stopped}. The function ended, so the loop never reached ${skipped.length ? skipped[0] : 'its next pass'}. <b>The return had control.</b>`}</div>`;
+  }
+
+  // generic recursion / backtracking trace
+  function build(track, init) {
+    const steps = [], stack = [], saved = [];
+    const snap = (cls, msg) => steps.push({cls, msg, stack: stack.map(f => ({...f, path:[...f.path]})), saved:[...saved]});
+    snap('call', `<b>Initial call:</b> <code>go(${init}${track ? ', []' : ''})</code> in the main program. The stack is still empty; the first frame is pushed next.`);
+    (function go(start, path) {
+      const f = {start, i:null, path:[...path]}; stack.push(f);
+      snap('call', `Call go(start=${start}${track ? ', path=[' + path.join(',') + ']' : ''}). A new frame is pushed.`);
+      if (track && path.length === 2) {
+        saved.push(path.join(''));
+        snap('ret', `path has 2 items: <b>save ${path.join('')}</b> and <b>return</b>. Only this call ends.`);
+        stack.pop(); return;
+      }
+      for (let i = start; i < 4; i++) {
+        f.i = i;
+        if (track) { path.push(i); f.path = [...path]; }
+        snap('for', `<b>for</b> picks i = ${i}. The frame saves i = ${i}.${track ? ' <b>Choose</b>: path.append(' + i + ').' : ''} Then it calls go(${i + 1}) and <b>pauses</b>.`);
+        go(i + 1, path);
+        if (track) { path.pop(); f.path = [...path]; }
+        snap('res', `Child returned. The loop <b>resumes</b> from saved i = ${i}.${track ? ' <b>Un-choose</b>: path.pop().' : ''} Next i = ${i + 1}.`);
+      }
+      f.i = null;
+      snap('ret', `range(${start}, 4) is used up. <b>return</b>: this frame is popped, the caller's loop continues.`);
+      stack.pop();
+    })(init, []);
+    return steps;
+  }
+  const COL = {call:'#6b7280', for:'#2563eb', ret:'#d97706', res:'#16a34a'}, LAB = {call:'CALL', for:'FOR', ret:'RETURN', res:'RESUME'};
+  function bodyTrace(track) {
+    return `<div class="panel"><h4>Initial call (not assumed, you decide)</h4>
+      <div class="controls" style="margin:0"><code>go(</code><input type="number" id="pgInit" min="0" max="4" placeholder="start" style="width:84px;padding:6px;border:1px solid #cbd5e1;border-radius:8px"><code>${track ? ', [])' : ')'}</code><button id="pgSet">Set &amp; start</button><span id="pgSetNote" style="color:#6b7280">Type a value for <code>start</code> (for example 0 or 1), then press the button.</span></div></div>
+      <div class="controls"><button class="sec" id="pgPrev">◀ Prev</button><button id="pgNext">Next ▶</button><button class="sec" id="pgAuto">Auto-play</button><button class="sec" id="pgReset">Reset</button><span id="pgInfo" style="color:#6b7280"></span></div>
+      <div class="two"><div class="panel"><h4>Stack (top = current)</h4><div class="stack" id="pgStack"></div></div>
+      <div><div class="panel"><h4>What just happened</h4><div class="msg" id="pgMsg"></div></div>
+      ${track ? '<div class="panel"><h4>Answers saved</h4><div id="pgSaved"></div></div>' : ''}</div></div>`;
+  }
+  let pos = 0, timer = null, steps = [], tracking = false;
+  function renderTrace() {
+    const e = steps[pos];
+    $('pgStack').innerHTML = e.stack.length ? e.stack.map((f, idx) => `<div class="fr${idx === e.stack.length - 1 ? ' top' : ''}">go(start=${f.start}) &nbsp; <b>i = ${f.i === null ? '—' : f.i}</b>${tracking ? ' &nbsp; path=[' + f.path.join(',') + ']' : ''}</div>`).join('') : '<span style="color:#6b7280">(empty)</span>';
+    $('pgMsg').innerHTML = `<b style="color:${COL[e.cls]}">${LAB[e.cls]}</b> · ${e.msg}`;
+    if (tracking) $('pgSaved').innerHTML = e.saved.length ? e.saved.map(x => `<span class="chip">${x}</span>`).join('') : '<span style="color:#6b7280">none yet</span>';
+    $('pgInfo').textContent = `step ${pos + 1} / ${steps.length}`;
+  }
+  function stopAuto() { clearInterval(timer); timer = null; const a = $('pgAuto'); if (a) a.textContent = 'Auto-play'; }
+  function show(n) {
+    stopAuto(); step = n;
+    document.querySelectorAll('#pgTabs button').forEach(b => b.className = +b.dataset.s === n ? '' : 'sec');
+    $('pgWho').innerHTML = WHO[n]; $('pgCode').textContent = CODE[n];
+    $('pgBody').innerHTML = [null, body1, body2, () => bodyTrace(false), () => bodyTrace(true)][n]();
+    if (n === 2) { $('pgRet').onchange = runRet; runRet(); }
+    if (n >= 3) {
+      tracking = n === 4; steps = []; pos = 0;
+      $('pgStack').innerHTML = '<span style="color:#6b7280">(waiting for the initial call)</span>';
+      $('pgMsg').textContent = 'Set the initial value of start above. Nothing is assumed.';
+      $('pgSet').onclick = () => {
+        const v = $('pgInit').value;
+        if (v === '' || isNaN(+v) || +v < 0 || +v > 4) { $('pgSetNote').textContent = 'Please enter a whole number from 0 to 4.'; return; }
+        stopAuto(); const init = +v;
+        steps = build(tracking, init); pos = 0; renderTrace();
+        $('pgCode').textContent = CODE[n].replace(tracking ? 'go(?, [])' : 'go(?)', tracking ? `go(${init}, [])` : `go(${init})`).replace('YOU choose the value of start (below)', 'start = ' + init);
+        $('pgSetNote').textContent = `Initial call is go(${init}${tracking ? ', []' : ''}). Use Next to step.`;
+      };
+      $('pgNext').onclick = () => { if (!steps.length) return; pos = Math.min(steps.length - 1, pos + 1); renderTrace(); };
+      $('pgPrev').onclick = () => { if (!steps.length) return; pos = Math.max(0, pos - 1); renderTrace(); };
+      $('pgReset').onclick = () => { stopAuto(); pos = 0; if (steps.length) renderTrace(); };
+      $('pgAuto').onclick = () => {
+        if (!steps.length) return;
+        if (timer) return stopAuto();
+        $('pgAuto').textContent = 'Pause';
+        timer = setInterval(() => { if (pos >= steps.length - 1) stopAuto(); else { pos++; renderTrace(); } }, 900);
+      };
+    }
+  }
+  document.querySelectorAll('#pgTabs button').forEach(b => b.onclick = () => show(+b.dataset.s));
+  show(1);
+})();
+</script>
+</body>
+</html>

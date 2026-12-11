@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>401. Binary Watch – Backtracking Explained</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --on:#22d3ee; --off:#334155; --hour:#f59e0b; --bad:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  main { max-width: 1500px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; } h2 { margin-top: 0; font-size: 1.15rem; }
+  .sub { color: var(--muted); margin-bottom: 24px; }
+  .card { background:var(--card); border-radius:14px; padding:20px; margin-bottom:20px; }
+  code { background:#0b1220; padding:1px 6px; border-radius:5px; }
+  pre { background:#0b1220; padding:14px; border-radius:10px; overflow:auto; font-size:.85rem; }
+
+  .watch { display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .group { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .group-label { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; }
+  .leds { display:flex; gap:10px; }
+  .led { width:46px; height:46px; border-radius:50%; border:none; background:var(--off); color:var(--text);
+         font-weight:700; cursor:pointer; transition: all .15s; }
+  .led.on { background:var(--on); color:#022; box-shadow:0 0 14px var(--on); }
+  .hours .led.on { background:var(--hour); box-shadow:0 0 14px var(--hour); color:#220; }
+  .led.cur { outline:3px solid #fff; }
+  .led:disabled { cursor:default; }
+  .time { font-size:3rem; font-variant-numeric: tabular-nums; font-weight:700; }
+  .time.invalid { color:var(--bad); }
+  .note { color:var(--muted); font-size:.9rem; text-align:center; }
+
+  .row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  input[type=range] { flex:1; min-width:160px; }
+  button.btn { background:var(--on); color:#022; border:none; padding:8px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
+  button.btn.secondary { background:var(--off); color:var(--text); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; margin-top:12px; }
+  .chip { background:#0b1220; border:1px solid var(--off); color:var(--text); padding:3px 9px; border-radius:999px; cursor:pointer; font-size:.85rem; }
+  .chip:hover { border-color:var(--on); }
+  .log { font-family: ui-monospace, monospace; font-size:.82rem; background:#0b1220; border-radius:10px; padding:12px; height:260px; overflow:auto; }
+  .log div { padding:1px 0; white-space:pre; }
+  .log .ok { color:#4ade80; } .log .prune { color:var(--bad); } .log .go { color:var(--muted); }
+  .trace-grid { display:grid; grid-template-columns: minmax(280px,1fr) minmax(380px,1.3fr) minmax(300px,1fr); gap:18px; align-items:start; }
+  @media (max-width: 1000px) { .trace-grid { grid-template-columns: 1fr; } }
+  .codeview { background:#0b1220; border-radius:10px; padding:10px 0; font-family: ui-monospace, monospace; font-size:.85rem; }
+  .codeview .ln { display:block; white-space:pre; padding:2px 14px; border-left:4px solid transparent; color:#cbd5e1; }
+  .codeview .ln.active { background:#1e3a5f; border-left-color:var(--on); color:#fff; }
+  .codeview .ln.active.prune { background:#4a1d1d; border-left-color:var(--bad); }
+  .codeview .ln.active.ok { background:#14391f; border-left-color:#4ade80; }
+  .codeview .ln.active.un { background:#3b2f10; border-left-color:var(--hour); }
+  .trace-grid h3 { margin:0 0 8px; font-size:.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .stack { margin-top:10px; font-family: ui-monospace, monospace; font-size:.8rem; color:var(--muted); }
+  .viz-grid { display:grid; grid-template-columns: minmax(420px,1.25fr) minmax(300px,1fr) minmax(320px,1fr); gap:18px; align-items:start; }
+  @media (max-width: 1100px) { .viz-grid { grid-template-columns: 1fr; } }
+  .viz-grid h3 { margin:0 0 8px; font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .codeview .ln { display:flex; }
+  .codeview .no { color:#475569; width:34px; text-align:right; padding-right:10px; flex:none; user-select:none; }
+  .stackview { display:flex; flex-direction:column-reverse; gap:8px; min-height:60px; }
+  .frame { background:#0b1220; border:1px solid var(--off); border-radius:10px; padding:8px 10px; font-family:ui-monospace,monospace; font-size:.8rem; }
+  .frame.top { border-color:var(--on); box-shadow:0 0 0 1px var(--on); }
+  .frame .fh { color:var(--on); font-weight:700; margin-bottom:4px; }
+  .frame table, .globals table { border-collapse:collapse; width:100%; }
+  .frame td, .globals td { padding:1px 6px; }
+  .frame td:first-child, .globals td:first-child { color:var(--muted); width:42%; }
+  .frame td.chg, .globals td.chg { color:#fde68a; font-weight:700; }
+  .globals { background:#0b1220; border-radius:10px; padding:8px 10px; margin-top:12px; font-family:ui-monospace,monospace; font-size:.8rem; }
+  .globals .gh { color:var(--hour); font-weight:700; margin-bottom:4px; }
+  .explain { background:#0b1220; border-radius:10px; padding:10px 12px; font-size:.88rem; min-height:48px; }
+  .resbox { word-break:break-word; }
+  .two-col { display:grid; grid-template-columns: 1fr 1.2fr; gap:28px; }
+  @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } }
+  .sh { margin:0 0 8px; color:var(--on); font-size:1rem; }
+  .strip { display:flex; gap:6px; flex-wrap:wrap; }
+  .strip .cell { width:48px; padding:6px 0; text-align:center; border-radius:8px; font-family:ui-monospace,monospace; font-size:.75rem; background:#0b1220; border:1px solid var(--off); }
+  .strip .cell b { display:block; font-size:.95rem; }
+  .strip .cell.skip { opacity:.3; text-decoration:line-through; }
+  .strip .cell.ok { border-color:var(--on); color:var(--on); }
+  table.cmp { border-collapse:collapse; width:100%; font-size:.88rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--off); padding:8px 10px; text-align:left; vertical-align:top; }
+  table.cmp th { background:#0b1220; }
+  table.cmp td:first-child { color:var(--muted); width:15%; }
+  pre.plain { background:#0b1220; padding:12px 14px; border-radius:10px; overflow:auto; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>401. Binary Watch</h1>
+  <div class="sub">LeetCode · Easy · Backtracking</div>
+
+  <div class="card">
+    <h2>1. The problem</h2>
+    <p>A binary watch has <b>4 hour LEDs</b> (values 1, 2, 4, 8 → hours 0–11) and <b>6 minute LEDs</b>
+       (values 1, 2, 4, 8, 16, 32 → minutes 0–59). Given <code>turnedOn</code>, return every time that can be shown
+       with exactly that many LEDs lit. Hours have no leading zero; minutes are always two digits.</p>
+    <p class="note" style="text-align:left">Try it: click the LEDs below. The time is the sum of the lit values.</p>
+    <div class="watch" id="playWatch"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. The key insight</h2>
+    <p>There are only 10 LEDs. “Light exactly <i>k</i> of them” is the classic <b>combinations</b> problem:
+       choose <i>k</i> positions out of 10. For each choice, add up the values and check that the time is valid.</p>
+    <p>Backtracking builds each combination one LED at a time:</p>
+    <pre>def backtrack(start, remaining, hour, minute):
+    if hour > 11 or minute > 59: return        # prune: more LEDs only add more
+    if remaining == 0: save f"{hour}:{minute:02d}"; return
+    for i in range(start, 10):                  # start = never go back, no duplicates
+        light LED i                             # choose
+        backtrack(i + 1, remaining - 1, ...)    # explore
+        (un-choose: automatic, values are passed by value)</pre>
+  </div>
+
+  <div class="card">
+    <h2>3. All answers for a given <code>turnedOn</code></h2>
+    <div class="row">
+      <label for="k">turnedOn = <b id="kv">1</b></label>
+      <input type="range" id="k" min="0" max="10" value="1">
+      <span id="count" class="note"></span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="note" style="text-align:left">Click a time to see it on the watch. Try 9 or 10 to get an empty list.</p>
+    <div class="watch" id="showWatch" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Python execution visualizer (code · call stack · variables)</h2>
+    <p>Like Python Tutor: every step shows the line being run, the <b>call stack</b> with each frame's variables, the global variables and the growing <code>result</code> list.</p>
+    <div class="row" style="margin-bottom:12px">
+      <label for="k2">turnedOn = <b id="k2v">2</b></label>
+      <input type="range" id="k2" min="1" max="4" value="2" style="max-width:140px">
+      <button class="btn secondary" id="first">⏮</button>
+      <button class="btn secondary" id="prev">◀ Prev</button>
+      <button class="btn" id="next">Next ▶</button>
+      <button class="btn secondary" id="auto">Auto-play</button>
+      <label>speed <input type="range" id="speed" min="1" max="10" value="6" style="min-width:90px;max-width:110px"></label>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <input type="range" id="scrub" min="0" max="0" value="0">
+      <span class="note" id="stepinfo"></span>
+    </div>
+    <div class="viz-grid">
+      <div>
+        <h3>Python code</h3>
+        <div class="codeview" id="code"></div>
+      </div>
+      <div>
+        <h3>Call stack (top = current)</h3>
+        <div id="stackview" class="stackview"></div>
+      </div>
+      <div>
+        <h3>Watch &amp; globals</h3>
+        <div class="watch" id="traceWatch"></div>
+        <div class="globals" id="globals"></div>
+        <h3 style="margin-top:14px">What just happened</h3>
+        <div class="explain" id="explain"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4a. Start here: who really controls a <code>for</code> loop?</h2>
+    <p>A <code>for</code> loop only <b>counts</b> (<code>i = 0, 1, 2 …</code>). It cannot decide when to stop or what happens inside.
+       Two simple facts explain everything in backtracking:</p>
+
+    <h3 class="sh">Fact 1: a <code>return</code> inside the loop takes the control away</h3>
+<pre class="plain">def first_only():
+    for i in range(5):
+        print(i)
+        return 0        # leaves the whole function on the first pass</pre>
+    <div class="row" style="margin:10px 0">
+      <label><input type="checkbox" id="withRet" checked> keep <code>return 0</code> inside the loop</label>
+      <button id="runLoop">Run</button>
+      <span id="loopOut" class="note"></span>
+    </div>
+    <p>With <code>return 0</code>, only <code>0</code> is printed. The loop never gets a second pass, so <b>the <code>for</code> did not have control, the <code>return</code> did</b>.
+       Remove the <code>return</code> and the loop runs <code>0 1 2 3 4</code>.</p>
+
+    <h3 class="sh" style="margin-top:20px">Fact 2: with recursion, the stack remembers the loop for you</h3>
+    <p>Inside backtracking the <code>return</code> sits in the <b>child</b> call. It ends only the child, not the parent.
+       The parent's frame is still on the <b>call stack</b>, with its own <code>i</code> saved. When the child returns, the parent's loop
+       <b>resumes from that saved <code>i</code> and moves on to <code>i + 1</code></b>. So the next value is decided by the recursion and the stack:
+       the child decides <i>when</i> to come back, and the stack remembers <i>where</i> each loop paused. This is the "back" in backtracking.</p>
+<pre class="plain">def pick2(start, path):              # choose 2 letters out of A, B, C
+    if len(path) == 2:
+        result.append(path); return     # this return ends only THIS call
+    for i in range(start, 3):
+        pick2(i + 1, path + [L[i]])     # child runs, returns, parent's loop continues</pre>
+    <div class="row" style="margin:10px 0">
+      <button class="sec" id="s_first">⏮</button>
+      <button class="sec" id="s_prev">◀ Prev</button>
+      <button id="s_next">Next ▶</button>
+      <button class="sec" id="s_auto">Auto-play</button>
+      <input type="range" id="s_scrub" min="0" max="0" value="0">
+      <span class="note" id="s_info"></span>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3 class="sh">Call stack (top = current)</h3>
+        <div id="s_stack" class="stackview"></div>
+      </div>
+      <div>
+        <h3 class="sh">What just happened</h3>
+        <div class="explain" id="s_msg"></div>
+        <div class="globals" id="s_glob"></div>
+      </div>
+    </div>
+    <p style="margin-top:12px"><b>In one line:</b> the <code>for</code> loop lists the options, the <code>return</code> in the child decides when the parent gets control back,
+       and the <b>stack</b> remembers which option each loop was on, so the next <code>i</code> is picked up automatically.</p>
+  </div>
+
+  <div class="card">
+    <h2>4b. How <code>start</code>, <code>i</code>, <code>for</code> and <code>return</code> control the search</h2>
+    <div class="two-col">
+      <div>
+        <h3 class="sh">start decides the values of i</h3>
+        <p><code>for i in range(start, len(values))</code> means <code>start</code> is where the loop <b>begins</b>.
+           A call can only pick LEDs at index <code>start</code> or later, and the recursive call passes <code>i + 1</code>,
+           so a child never goes back to an earlier LED.</p>
+        <p>So there is <b>no fixed set of choices per level</b>. The choices shrink as you go deeper.
+           This also prevents duplicates: "hour 1 then minute 4" and "minute 4 then hour 1" would be the same time,
+           and <code>start</code> makes sure it is generated only once.</p>
+        <div class="row" style="margin:10px 0">
+          <label>start = <b id="stv">3</b></label>
+          <input type="range" id="st" min="0" max="10" value="3">
+        </div>
+        <div class="strip" id="strip"></div>
+        <p class="note" style="text-align:left" id="stripnote"></p>
+      </div>
+      <div>
+        <h3 class="sh">for gives choices, return gives control</h3>
+        <table class="cmp">
+          <tr><th></th><th>for loop</th><th>return</th></tr>
+          <tr><td>Role</td><td>Lists which choices to try at this level, in order.</td><td>Decides when a branch of the search stops.</td></tr>
+          <tr><td>Control</td><td><b>Less.</b> It can only walk <code>start..9</code>. It never stops the search by itself.</td><td><b>More.</b> It can cut off the whole subtree below the current call.</td></tr>
+          <tr><td>In this code</td><td><code>for i in range(start, len(values))</code></td><td><code>return</code> on an invalid time (prune)<br><code>return</code> after saving an answer (leaf)</td></tr>
+          <tr><td>Effect</td><td>Moves on to the next <code>i</code> only after the child call comes back.</td><td>Gives control back to the caller, whose <code>for</code> then tries its next <code>i</code>.</td></tr>
+        </table>
+        <p style="margin-top:12px">In short: <b>the <code>for</code> loop makes the choices, and the <code>return</code>s control the search.</b>
+           <code>start</code> is what stops the loop from repeating choices that are already made.</p>
+      </div>
+    </div>
+
+    <h3 class="sh" style="margin-top:22px">Example 1: <code>turnedOn = 1</code>, who does what</h3>
+    <p>The top call is <code>backtrack(0, 1, 0, 0)</code>. Its <code>for</code> loop runs <code>i = 0…9</code>.
+       Each pass makes one child call. That child has <code>remaining = 0</code>, so it saves the time and <code>return</code>s.
+       Only after the <code>return</code> does the parent's <code>for</code> move to the next <code>i</code>.</p>
+    <div style="overflow:auto"><table class="cmp" id="ex1"></table></div>
+
+    <h3 class="sh" style="margin-top:22px">Example 2: <code>for</code> vs <code>return</code> with a prune</h3>
+    <p>Now the full run for <code>turnedOn = 2</code>, <b>from the very beginning</b>: the top call is <code>backtrack(0, 2, 0, 0)</code>.
+       Each row is one event, indented by depth. The <b>for</b> rows show the loop picking an <code>i</code>.
+       The <b>return</b> rows show what ends a call and hands control back. The prune is highlighted. The table scrolls.</p>
+    <div style="overflow:auto;max-height:460px"><table class="cmp" id="ex2"></table></div>
+
+    <h3 class="sh" style="margin-top:22px">Who controls what</h3>
+    <div style="overflow:auto">
+    <table class="cmp">
+      <tr><th>Situation</th><th>Who controls it</th><th>Code</th><th>Example</th></tr>
+      <tr><td>Which LEDs can be tried at this level?</td><td><b>start</b></td><td><code>range(start, len(values))</code></td><td>start = 3, so only LEDs 3…9</td></tr>
+      <tr><td>What is tried next?</td><td><b>for</b></td><td><code>for i in range(...)</code></td><td>i = 3, then 4, then 5 …</td></tr>
+      <tr><td>Never reuse or go back to an earlier LED</td><td><b>start</b> (via <code>i + 1</code>)</td><td><code>backtrack(i+1, ...)</code></td><td>After choosing LED 4, the child starts at 5</td></tr>
+      <tr><td>How many LEDs are still to be lit?</td><td><b>remaining</b></td><td><code>remaining - 1</code></td><td>2 → 1 → 0</td></tr>
+      <tr><td>Stop because the time is impossible</td><td><b>return</b> (prune)</td><td><code>if hour &gt; 11 or minute &gt; 59: return</code></td><td>hour 4 + 8 = 12 → return</td></tr>
+      <tr><td>Stop because an answer is complete</td><td><b>return</b> (leaf)</td><td><code>if remaining == 0: ...; return</code></td><td>save "4:01", return</td></tr>
+      <tr><td>Continue with the next <code>i</code></td><td><b>return</b> hands control back, then <b>for</b> resumes</td><td>end of the child call</td><td>child returns → parent's loop goes i = 4 → i = 5</td></tr>
+      <tr><td>Undo a choice</td><td><b>return</b> (automatic)</td><td>values passed by value, no manual undo</td><td>child's hour/minute vanish with its frame</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4c. The math: nCr (combinations)</h2>
+    <p>The watch has <b>n = 4 + 6 = 10</b> LEDs. Lighting exactly <b>r = turnedOn</b> of them is choosing <i>r</i> out of <i>n</i>, and order doesn't matter:</p>
+    <p style="font-size:1.3rem;text-align:center"><code>nCr = n! / ( r! × (n − r)! )</code></p>
+    <div class="two-col">
+      <div>
+        <h3 class="sh">Example: choose 2 out of 10</h3>
+        <p><code>10C2 = 10! / (2! × 8!) = (10 × 9) / (2 × 1) = <b>45</b></code></p>
+        <p>These 45 are exactly the 45 leaves of the backtracking tree for <code>turnedOn = 2</code>.
+           It also matches the 45 rows with a leaf or prune <code>return</code> in Example 2.</p>
+        <h3 class="sh" style="margin-top:14px">Split by hour LEDs and minute LEDs</h3>
+        <p>Pick <i>a</i> from the 4 hour LEDs and <i>r − a</i> from the 6 minute LEDs, and multiply: <code>4Ca × 6C(r−a)</code>.</p>
+        <div class="row" style="margin:10px 0">
+          <label>turnedOn (r) = <b id="rv">2</b></label>
+          <input type="range" id="rr" min="0" max="10" value="2">
+        </div>
+        <div id="split"></div>
+      </div>
+      <div>
+        <h3 class="sh">10Cr for every turnedOn</h3>
+        <div style="overflow:auto;max-height:420px"><table class="cmp" id="ncr"></table></div>
+        <p class="note" style="text-align:left">"Pruned" = combinations whose hour is above 11 or minute is above 59. Answers = 10Cr − pruned.
+           Pascal's rule: 10Cr is the sum of the row before it (9C(r−1) + 9Cr), which is why the sum of all rows is 2¹⁰ = 1024.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. Complexity</h2>
+    <p>At most C(10, k) ≤ 252 combinations, so time is O(2¹⁰) = <b>O(1)</b> because the watch has a fixed size.</p>
+  </div>
+</main>
+
+<script>
+const LEDS = [
+  {t:'h', v:1}, {t:'h', v:2}, {t:'h', v:4}, {t:'h', v:8},
+  {t:'m', v:1}, {t:'m', v:2}, {t:'m', v:4}, {t:'m', v:8}, {t:'m', v:16}, {t:'m', v:32},
+];
+const fmt = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+
+// ---- the actual solution ----
+function readBinaryWatch(turnedOn) {
+  const res = [];
+  (function bt(start, rem, h, m) {
+    if (h > 11 || m > 59) return;
+    if (rem === 0) { res.push(fmt(h, m)); return; }
+    for (let i = start; i < LEDS.length; i++) {
+      const {t, v} = LEDS[i];
+      t === 'h' ? bt(i + 1, rem - 1, h + v, m) : bt(i + 1, rem - 1, h, m + v);
+    }
+  })(0, turnedOn, 0, 0);
+  return res;
+}
+
+// ---- watch widget ----
+function makeWatch(root, {interactive = false, onChange} = {}) {
+  root.innerHTML = `
+    <div class="time">0:00</div>
+    <div class="group hours"><div class="group-label">Hours</div><div class="leds"></div></div>
+    <div class="group mins"><div class="group-label">Minutes</div><div class="leds"></div></div>`;
+  const btns = LEDS.map((l, i) => {
+    const b = document.createElement('button');
+    b.className = 'led'; b.textContent = l.v; b.disabled = !interactive;
+    root.querySelector(l.t === 'h' ? '.hours .leds' : '.mins .leds').appendChild(b);
+    if (interactive) b.onclick = () => { b.classList.toggle('on'); update(); onChange && onChange(); };
+    return b;
+  });
+  const timeEl = root.querySelector('.time');
+  function update() {
+    let h = 0, m = 0;
+    btns.forEach((b, i) => { if (b.classList.contains('on')) LEDS[i].t === 'h' ? h += LEDS[i].v : m += LEDS[i].v; });
+    timeEl.textContent = fmt(h, m);
+    timeEl.classList.toggle('invalid', h > 11 || m > 59);
+    return {h, m};
+  }
+  return {
+    btns, update,
+    set(mask, cur = -1) {
+      btns.forEach((b, i) => { b.classList.toggle('on', !!mask[i]); b.classList.toggle('cur', i === cur); });
+      return update();
+    }
+  };
+}
+
+// 1. playground
+const play = makeWatch(document.getElementById('playWatch'), {interactive: true});
+const playNote = document.createElement('div');
+playNote.className = 'note';
+document.getElementById('playWatch').appendChild(playNote);
+const upd = () => {
+  const {h, m} = play.update();
+  const n = play.btns.filter(b => b.classList.contains('on')).length;
+  playNote.textContent = `${n} LED(s) on` + (h > 11 || m > 59 ? ' — not a valid time (hour ≤ 11, minute ≤ 59)' : '');
+};
+play.btns.forEach(b => b.addEventListener('click', upd)); upd();
+
+// 3. all answers
+const show = makeWatch(document.getElementById('showWatch'));
+const k = document.getElementById('k');
+function renderAnswers() {
+  const n = +k.value, res = readBinaryWatch(n);
+  document.getElementById('kv').textContent = n;
+  document.getElementById('count').textContent = `${res.length} possible time(s)`;
+  const chips = document.getElementById('chips'); chips.innerHTML = '';
+  res.forEach(t => {
+    const c = document.createElement('button'); c.className = 'chip'; c.textContent = t;
+    c.onclick = () => {
+      const [h, m] = t.split(':').map(Number);
+      // find an LED mask: hour bits + minute bits
+      show.set(LEDS.map(l => l.t === 'h' ? (h & l.v) : (m & l.v)));
+    };
+    chips.appendChild(c);
+  });
+  if (!res.length) chips.innerHTML = '<span class="note">[] — no valid time</span>';
+  show.set(LEDS.map(() => 0));
+}
+k.oninput = renderAnswers; renderAnswers();
+
+// 4. Python execution visualizer
+const trace = makeWatch(document.getElementById('traceWatch'));
+const PY = [
+ 'class Solution:',
+ '    def readBinaryWatch(self, turnedOn):',
+ '        values = [("h",1),("h",2),("h",4),("h",8),',
+ '                  ("m",1),("m",2),("m",4),("m",8),("m",16),("m",32)]',
+ '        result = []',
+ '        def backtrack(start, remaining, hour, minute):',
+ '            if hour > 11 or minute > 59:',
+ '                return',
+ '            if remaining == 0:',
+ '                result.append(f"{hour}:{minute:02d}")',
+ '                return',
+ '            for i in range(start, len(values)):',
+ '                kind, v = values[i]',
+ '                if kind == "h":',
+ '                    backtrack(i+1, remaining-1, hour+v, minute)',
+ '                else:',
+ '                    backtrack(i+1, remaining-1, hour, minute+v)',
+ '        backtrack(0, turnedOn, 0, 0)',
+ '        return result',
+];
+const codeEl = document.getElementById('code');
+codeEl.innerHTML = PY.map((l, i) =>
+  `<span class="ln"><span class="no">${i + 1}</span><span>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;') || ' '}</span></span>`).join('');
+
+// Build every step up front so we can go forward/backward and scrub.
+function buildSteps(turnedOn) {
+  const steps = [], stack = [], result = [];
+  const snap = (line, cls, msg) => steps.push({
+    line, cls, msg, turnedOn,
+    stack: stack.map(f => ({...f})),
+    result: [...result],
+  });
+  function bt(start, remaining, hour, minute, callLine) {
+    const f = {start, remaining, hour, minute, i:null, kind:null, v:null, ret:callLine};
+    stack.push(f);
+    snap(5, 'go', `Call backtrack(start=${start}, remaining=${remaining}, hour=${hour}, minute=${minute}). A new frame is pushed on the stack.`);
+    snap(6, 'go', `Is hour > 11 or minute > 59?  ${hour > 11 || minute > 59 ? 'Yes' : 'No'}.`);
+    if (hour > 11 || minute > 59) {
+      snap(7, 'prune', `Invalid time ${hour}:${String(minute).padStart(2,'0')}. Prune: return without exploring deeper (more LEDs would only add more).`);
+      stack.pop(); return;
+    }
+    snap(8, 'go', `Is remaining == 0?  ${remaining === 0 ? 'Yes, we have lit exactly turnedOn LEDs.' : 'No, still ' + remaining + ' LED(s) to light.'}`);
+    if (remaining === 0) {
+      result.push(fmt(hour, minute));
+      snap(9, 'ok', `Valid answer! Append "${fmt(hour, minute)}" to result.`);
+      snap(10, 'ok', 'return to the caller. This frame is popped (this is the "un-choose" moment).');
+      stack.pop(); return;
+    }
+    for (let i = start; i < LEDS.length; i++) {
+      f.i = i; f.kind = null; f.v = null;
+      snap(11, 'go', `for loop: i = ${i}. Try lighting LED #${i}.`);
+      f.kind = LEDS[i].t; f.v = LEDS[i].v;
+      snap(12, 'go', `Unpack values[${i}] → kind="${f.kind}", v=${f.v}. This LED is a ${f.kind === 'h' ? 'hour' : 'minute'} LED worth ${f.v}.`);
+      snap(13, 'go', `kind == "h"?  ${f.kind === 'h' ? 'Yes → add v to hour.' : 'No → add v to minute.'}`);
+      if (f.kind === 'h') { snap(14, 'go', `CHOOSE: recurse with hour = ${hour} + ${f.v}.`); bt(i + 1, remaining - 1, hour + f.v, minute, 14); }
+      else                { snap(16, 'go', `CHOOSE: recurse with minute = ${minute} + ${f.v}.`); bt(i + 1, remaining - 1, hour, minute + f.v, 16); }
+      snap(f.kind === 'h' ? 14 : 16, 'un', `Back in this frame. The child returned, so LED #${i} is un-chosen automatically (values were passed by value). Loop continues.`);
+    }
+    f.i = null; f.kind = null; f.v = null;
+    snap(11, 'go', 'for loop finished (no more LEDs from start..9). The function ends and returns None.');
+    stack.pop();
+  }
+  snap(16, 'go', `Top-level call: backtrack(0, turnedOn=${turnedOn}, 0, 0).`);
+  bt(0, turnedOn, 0, 0, 16);
+  snap(17, 'ok', `return result → ${JSON.stringify(result)}`);
+  return steps;
+}
+
+let steps = [], pos = 0, timer = null;
+const $ = id => document.getElementById(id);
+let prevSnap = null;
+
+function renderVars(obj, prev, order) {
+  return '<table>' + order.map(k => {
+    const val = obj[k] === null || obj[k] === undefined ? '—' : (typeof obj[k] === 'string' ? `"${obj[k]}"` : obj[k]);
+    const chg = prev && prev[k] !== obj[k] ? ' class="chg"' : '';
+    return `<tr><td>${k}</td><td${chg}>${val}</td></tr>`;
+  }).join('') + '</table>';
+}
+
+function render() {
+  const st = steps[pos], pv = pos > 0 ? steps[pos - 1] : null;
+  // code highlight
+  [...codeEl.children].forEach((e, i) => { e.className = 'ln' + (i === st.line ? ' active ' + st.cls : ''); });
+  // call stack
+  $('stackview').innerHTML = st.stack.length ? st.stack.map((f, idx) => {
+    const pf = pv && pv.stack[idx] && pv.stack[idx].start === f.start && pv.stack[idx].remaining === f.remaining ? pv.stack[idx] : null;
+    const top = idx === st.stack.length - 1;
+    return `<div class="frame${top ? ' top' : ''}"><div class="fh">backtrack()  <span style="color:var(--muted);font-weight:400">frame ${idx}${top ? ' · current' : ''}</span></div>` +
+      renderVars(f, pf, ['start','remaining','hour','minute','i','kind','v']) + '</div>';
+  }).join('') : '<div class="note">(stack is empty)</div>';
+  // watch: lit LEDs = chosen i of every frame except the top one
+  const mask = LEDS.map(() => 0);
+  st.stack.forEach((f, idx) => { if (idx < st.stack.length - 1 && f.i !== null) mask[f.i] = 1; });
+  const cur = st.stack.length ? st.stack[st.stack.length - 1].i : null;
+  trace.set(mask, cur === null ? -1 : cur);
+  // globals
+  const resTxt = st.result.length ? '[' + st.result.map(r => `"${r}"`).join(', ') + ']' : '[]';
+  $('globals').innerHTML = `<div class="gh">globals (readBinaryWatch scope)</div>
+    <table><tr><td>turnedOn</td><td>${st.turnedOn}</td></tr>
+    <tr><td>values</td><td>10 LEDs (h1,h2,h4,h8,m1…m32)</td></tr>
+    <tr><td>result</td><td class="${pv && pv.result.length !== st.result.length ? 'chg' : ''} resbox">${resTxt}</td></tr>
+    <tr><td>len(result)</td><td>${st.result.length}</td></tr>
+    <tr><td>stack depth</td><td>${st.stack.length}</td></tr></table>`;
+  $('explain').textContent = st.msg;
+  $('scrub').value = pos;
+  $('stepinfo').textContent = `step ${pos + 1} / ${steps.length}`;
+}
+function load() {
+  stopAuto();
+  const n = +$('k2').value; $('k2v').textContent = n;
+  steps = buildSteps(n); pos = 0;
+  $('scrub').max = steps.length - 1;
+  render();
+}
+function go(d) { pos = Math.max(0, Math.min(steps.length - 1, pos + d)); render(); return pos < steps.length - 1; }
+function stopAuto() { clearInterval(timer); timer = null; $('auto').textContent = 'Auto-play'; }
+$('k2').oninput = load;
+$('next').onclick = () => go(1);
+$('prev').onclick = () => go(-1);
+$('first').onclick = () => { pos = 0; render(); };
+$('scrub').oninput = e => { pos = +e.target.value; render(); };
+$('auto').onclick = () => {
+  if (timer) return stopAuto();
+  $('auto').textContent = 'Pause';
+  const tick = () => { if (!go(1)) stopAuto(); };
+  timer = setInterval(tick, 1100 - (+$('speed').value) * 100);
+};
+$('speed').oninput = () => { if (timer) { stopAuto(); $('auto').click(); } };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+});
+load();
+
+// 4b. start / i strip
+(function () {
+  const st = document.getElementById('st'), strip = document.getElementById('strip');
+  function draw() {
+    const n = +st.value;
+    document.getElementById('stv').textContent = n;
+    strip.innerHTML = LEDS.map((l, i) =>
+      `<div class="cell ${i < n ? 'skip' : 'ok'}">i=${i}<b>${l.t}${l.v}</b></div>`).join('');
+    document.getElementById('stripnote').textContent = n >= LEDS.length
+      ? `range(${n}, 10) is empty, so the loop does nothing and the call just returns.`
+      : `range(${n}, 10) → i can be ${n}…9 (${LEDS.length - n} choice${LEDS.length - n === 1 ? '' : 's'}). LEDs before index ${n} are already decided and cannot be picked again.`;
+  }
+  st.oninput = draw; draw();
+})();
+
+// 4b examples (computed from the real algorithm)
+(function () {
+  const rowsHtml = rows => rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+  // Example 1
+  const r1 = [['<b>i</b>', '<b>LED</b>', '<b>for does</b>', '<b>child call</b>', '<b>which return fires</b>', '<b>result</b>']];
+  LEDS.forEach((l, i) => {
+    const h = l.t === 'h' ? l.v : 0, m = l.t === 'm' ? l.v : 0;
+    r1.push([i, l.t + l.v, `picks i = ${i}`, `backtrack(${i + 1}, 0, ${h}, ${m})`,
+      '<code>return</code> after <code>remaining == 0</code> (leaf)', `saves "${fmt(h, m)}"`]);
+  });
+  document.getElementById('ex1').innerHTML = rowsHtml(r1);
+
+  // Example 2: full trace for turnedOn = 2 from backtrack(0, 2, 0, 0)
+  const ev = [];
+  (function bt(start, rem, h, m, depth) {
+    const ind = '&nbsp;&nbsp;&nbsp;'.repeat(depth);
+    ev.push({who:'call', depth, text:`${ind}<code>backtrack(${start}, ${rem}, ${h}, ${m})</code>`, note:'new frame pushed'});
+    if (h > 11 || m > 59) {
+      ev.push({who:'return', prune:true, text:`${ind}<code>return</code> (prune)`, note:`${fmt(h, m)} is invalid, so this branch is cut off`});
+      return;
+    }
+    if (rem === 0) {
+      ev.push({who:'return', text:`${ind}<code>return</code> (leaf)`, note:`saves "${fmt(h, m)}", then hands control back`});
+      return;
+    }
+    for (let i = start; i < LEDS.length; i++) {
+      const l = LEDS[i];
+      ev.push({who:'for', text:`${ind}<code>i = ${i}</code> (${l.t}${l.v})`, note:`loop picks LED ${i}, then calls the child with start = ${i + 1}`});
+      l.t === 'h' ? bt(i + 1, rem - 1, h + l.v, m, depth + 1) : bt(i + 1, rem - 1, h, m + l.v, depth + 1);
+    }
+    ev.push({who:'return', text:`${ind}<code>return</code> (loop finished)`, note:`range(${start}, 10) is exhausted, so control goes back to the caller`});
+  })(0, 2, 0, 0, 0);
+  const r2 = [['<b>#</b>', '<b>who acts</b>', '<b>event</b>', '<b>what it means</b>']];
+  ev.forEach((e, n) => r2.push([n + 1, e.who === 'for' ? '<b style="color:var(--on)">for</b>' : e.who === 'return' ? '<b style="color:var(--hour)">return</b>' : 'call', e.text, e.note]));
+  document.getElementById('ex2').innerHTML = rowsHtml(r2);
+  [...document.querySelectorAll('#ex2 tr')].forEach((tr, n) => { if (n > 0 && ev[n - 1].prune) tr.style.background = '#4a1d1d'; });
+})();
+
+// 4c nCr math
+(function () {
+  const C = (n, r) => { if (r < 0 || r > n) return 0; let x = 1; for (let i = 1; i <= r; i++) x = x * (n - r + i) / i; return Math.round(x); };
+  // count valid combos split by (#hour LEDs, #minute LEDs)
+  function validBySplit(r) {
+    const out = {};
+    (function pick(start, rem, h, m, a) {
+      if (rem === 0) { if (h <= 11 && m <= 59) out[a] = (out[a] || 0) + 1; return; }
+      for (let i = start; i < LEDS.length; i++) {
+        const l = LEDS[i];
+        pick(i + 1, rem - 1, h + (l.t === 'h' ? l.v : 0), m + (l.t === 'm' ? l.v : 0), a + (l.t === 'h' ? 1 : 0));
+      }
+    })(0, r, 0, 0, 0);
+    return out;
+  }
+  const rows = [['<b>r</b>', '<b>10Cr</b>', '<b>pruned</b>', '<b>answers</b>']];
+  for (let r = 0; r <= 10; r++) {
+    const total = C(10, r), ans = readBinaryWatch(r).length;
+    rows.push([r, total, total - ans, `<b>${ans}</b>`]);
+  }
+  document.getElementById('ncr').innerHTML = rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+
+  const rr = document.getElementById('rr');
+  function draw() {
+    const r = +rr.value, v = validBySplit(r);
+    document.getElementById('rv').textContent = r;
+    let sum = 0, valid = 0, body = '';
+    for (let a = 0; a <= Math.min(r, 4); a++) {
+      const b = r - a; if (b > 6) continue;
+      const cnt = C(4, a) * C(6, b); sum += cnt; valid += v[a] || 0;
+      body += `<tr><td>${a} hour + ${b} minute</td><td>4C${a} × 6C${b} = ${C(4, a)} × ${C(6, b)}</td><td>${cnt}</td><td>${v[a] || 0}</td></tr>`;
+    }
+    document.getElementById('split').innerHTML = `<table class="cmp"><tr><th>LEDs</th><th>count</th><th>combos</th><th>valid</th></tr>${body}
+      <tr><th colspan="2">total (= 10C${r})</th><th>${sum}</th><th>${valid}</th></tr></table>`;
+  }
+  rr.oninput = draw; draw();
+})();
+
+// 4a: simple for/return demo + stack demo
+(function () {
+  const $ = id => document.getElementById(id);
+  $('runLoop').onclick = () => {
+    const out = [];
+    (function f() { for (let i = 0; i < 5; i++) { out.push(i); if ($('withRet').checked) return 0; } })();
+    $('loopOut').textContent = 'printed: ' + out.join(' ');
+  };
+  $('runLoop').click();
+
+  const L = ['A', 'B', 'C'], steps = [], stack = [], result = [];
+  const snap = (cls, msg) => steps.push({cls, msg, stack: stack.map(f => ({...f, path:[...f.path]})), result:[...result]});
+  (function bt(start, path) {
+    const f = {start, i:null, path};
+    stack.push(f);
+    snap('call', `Call pick2(start=${start}, path=[${path.join(',')}]). A new frame is pushed on the stack.`);
+    if (path.length === 2) {
+      result.push(path.join(''));
+      snap('ret', `len(path) == 2, so save "${path.join('')}" and <b>return</b>. This ends only this call; the frame is popped.`);
+      stack.pop(); return;
+    }
+    for (let i = start; i < 3; i++) {
+      f.i = i;
+      snap('for', `The <b>for</b> picks i = ${i} (letter ${L[i]}). The frame <b>saves</b> i = ${i}. Now it calls the child with start = ${i + 1}.`);
+      bt(i + 1, [...path, L[i]]);
+      snap('res', `Child returned. This frame is still on the stack and remembers i = ${i}, so the loop <b>resumes</b> and goes on to i = ${i + 1}.`);
+    }
+    f.i = null;
+    snap('ret', `range(${start}, 3) is used up, so this call <b>returns</b> to its caller. Frame popped.`);
+    stack.pop();
+  })(0, []);
+
+  let pos = 0, timer = null;
+  const color = {call:'var(--muted)', for:'var(--on)', ret:'var(--hour)', res:'#4ade80'};
+  function render() {
+    const st = steps[pos];
+    $('s_stack').innerHTML = st.stack.length ? st.stack.map((f, idx) => {
+      const top = idx === st.stack.length - 1;
+      return `<div class="frame${top ? ' top' : ''}"><div class="fh">pick2()  <span style="color:var(--muted);font-weight:400">frame ${idx}${top ? ' · current' : ''}</span></div>
+        <table><tr><td>start</td><td>${f.start}</td></tr><tr><td>i (saved)</td><td class="${f.i !== null ? 'chg' : ''}">${f.i === null ? '—' : f.i}</td></tr>
+        <tr><td>path</td><td>[${f.path.join(', ')}]</td></tr></table></div>`;
+    }).join('') : '<div class="note">(stack is empty)</div>';
+    $('s_msg').innerHTML = `<span style="color:${color[st.cls]};font-weight:700">${{call:'CALL',for:'FOR',ret:'RETURN',res:'RESUME'}[st.cls]}</span> · ${st.msg}`;
+    $('s_glob').innerHTML = `<div class="gh">result</div>[${st.result.map(r => `"${r}"`).join(', ')}]`;
+    $('s_scrub').value = pos;
+    $('s_info').textContent = `step ${pos + 1} / ${steps.length}`;
+  }
+  $('s_scrub').max = steps.length - 1;
+  const go = d => { pos = Math.max(0, Math.min(steps.length - 1, pos + d)); render(); return pos < steps.length - 1; };
+  const stop = () => { clearInterval(timer); timer = null; $('s_auto').textContent = 'Auto-play'; };
+  $('s_next').onclick = () => go(1); $('s_prev').onclick = () => go(-1);
+  $('s_first').onclick = () => { pos = 0; render(); };
+  $('s_scrub').oninput = e => { pos = +e.target.value; render(); };
+  $('s_auto').onclick = () => {
+    if (timer) return stop();
+    $('s_auto').textContent = 'Pause';
+    timer = setInterval(() => { if (!go(1)) stop(); }, 900);
+  };
+  render();
+})();
+</script>
+</body>
+</html>

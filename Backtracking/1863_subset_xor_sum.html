@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1863. Sum of All Subset XOR Totals – Backtracking Explained</title>
+<style>
+  :root { --bg:#d9dce1; --card:#fff; --ink:#1f2937; --muted:#6b7280; --blue:#2563eb; --green:#16a34a; --amber:#d97706; --red:#dc2626; --soft:#f3f4f6; --line:#cbd5e1; --purple:#7c3aed; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  main { max-width:1700px; margin:0 auto; padding:28px 28px 70px; }
+  .hero { background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#2563eb); color:#fff; border-radius:20px; padding:36px 42px; box-shadow:0 10px 30px rgba(76,29,149,.3); margin-bottom:26px; }
+  .hero h1 { margin:0 0 6px; font-size:2.4rem; } .hero p { margin:0; font-size:1.2rem; opacity:.95; }
+  .tag { display:inline-block; background:rgba(255,255,255,.2); border-radius:999px; padding:2px 14px; margin-right:8px; font-size:.9rem; }
+  .card { background:var(--card); border-radius:18px; padding:26px 30px; margin-bottom:26px; box-shadow:0 4px 16px rgba(15,23,42,.08); }
+  h2 { margin:0 0 14px; font-size:1.5rem; display:flex; align-items:center; gap:10px; }
+  h2 .n { background:var(--purple); color:#fff; width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; flex:none; }
+  h3 { margin:0 0 8px; font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  code { background:var(--soft); padding:2px 7px; border-radius:6px; font-size:.92em; }
+  .big { font-size:1.15rem; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:1000px) { .two, .three { grid-template-columns:1fr; } }
+  .box { background:var(--soft); border-radius:14px; padding:16px 18px; }
+  .ex { border-left:5px solid var(--purple); }
+  pre { background:#111827; color:#e5e7eb; padding:16px 18px; border-radius:14px; overflow:auto; font-size:.88rem; margin:0; }
+  pre .c { color:#9ca3af; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--line); }
+  th { background:var(--soft); }
+  .bits { font-family:ui-monospace,monospace; letter-spacing:.08em; }
+  .step { border-radius:16px; padding:20px; color:#fff; }
+  .step h4 { margin:4px 0; font-size:1.2rem; } .step p { margin:0; }
+  .s1 { background:linear-gradient(135deg,#2563eb,#3b82f6); } .s2 { background:linear-gradient(135deg,#16a34a,#22c55e); } .s3 { background:linear-gradient(135deg,#d97706,#f59e0b); }
+
+  .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  button { background:var(--blue); color:#fff; border:none; padding:9px 16px; border-radius:10px; font-weight:600; cursor:pointer; box-shadow:0 2px 6px rgba(37,99,235,.3); }
+  button.sec { background:#e5e7eb; color:#374151; box-shadow:none; }
+  input[type=text], select { padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; }
+  input[type=range] { min-width:140px; flex:1; }
+  .viz { display:grid; grid-template-columns:minmax(420px,1.25fr) minmax(280px,.9fr) minmax(340px,1.1fr); gap:20px; align-items:start; }
+  @media (max-width:1150px) { .viz { grid-template-columns:1fr; } }
+  .code { background:#111827; border-radius:12px; padding:10px 0; font-family:ui-monospace,monospace; font-size:.88rem; color:#e5e7eb; }
+  .ln { display:flex; padding:2px 0; border-left:4px solid transparent; white-space:pre; }
+  .no { color:#4b5563; width:34px; text-align:right; padding-right:12px; flex:none; }
+  .ln.active { background:#1e3a8a; border-left-color:#60a5fa; }
+  .ln.active.add { background:#14532d; border-left-color:#4ade80; }
+  .ln.active.res { background:#78350f; border-left-color:#fbbf24; }
+  .stack { display:flex; flex-direction:column-reverse; gap:8px; min-height:50px; }
+  .fr { background:#fff; border:2px solid var(--line); border-radius:12px; padding:8px 12px; font-family:ui-monospace,monospace; font-size:.85rem; }
+  .fr.top { border-color:var(--blue); box-shadow:0 0 0 3px #bfdbfe; }
+  .fr b { color:var(--blue); }
+  .fr td { padding:1px 6px; border:none; } .fr td:first-child { color:var(--muted); width:40%; }
+  .chg { color:#b45309; font-weight:700; }
+  .total { font-size:2.4rem; font-weight:800; color:var(--purple); text-align:center; }
+  .msg { min-height:62px; font-size:1rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; max-height:260px; overflow:auto; }
+  .chip { background:#ede9fe; border:2px solid #c4b5fd; border-radius:10px; padding:2px 10px; font-size:.82rem; font-family:ui-monospace,monospace; }
+  .chip.new { background:#bbf7d0; border-color:var(--green); }
+  .note { color:var(--muted); font-size:.9rem; }
+  details { background:var(--soft); border-radius:14px; padding:0; margin-bottom:12px; border:2px solid transparent; }
+  details[open] { border-color:#c4b5fd; background:#faf5ff; }
+  summary { cursor:pointer; padding:14px 18px; font-weight:700; font-size:1.05rem; list-style:none; display:flex; gap:10px; align-items:center; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"+"; background:var(--purple); color:#fff; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  details[open] summary::before { content:"–"; }
+  .ans { padding:0 20px 18px 54px; }
+  .ans p { margin:0 0 10px; }
+  .grow { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; align-items:center; }
+  .grow .lab { width:120px; color:var(--muted); font-size:.85rem; }
+  .gc { background:#ede9fe; border:2px solid #c4b5fd; border-radius:8px; padding:1px 9px; font-family:ui-monospace,monospace; font-size:.85rem; }
+  .gc.new { background:#bbf7d0; border-color:var(--green); }
+  .vs td:first-child { color:var(--muted); width:18%; }
+  .vs td:nth-child(2) { background:#faf5ff; } .vs td:nth-child(3) { background:#eff6ff; }
+  .tl { background:#111827; color:#e5e7eb; border-radius:12px; padding:12px 14px; font-family:ui-monospace,monospace; font-size:.85rem; max-height:420px; overflow:auto; }
+  .tl div { white-space:pre; padding:1px 0; }
+  .tl .t { display:inline-block; width:74px; font-weight:700; }
+  .tl .LOOP { color:#60a5fa; } .tl .PAUSE { color:#fbbf24; } .tl .RESUME { color:#4ade80; } .tl .END { color:#c4b5fd; } .tl .CALL { color:#9ca3af; }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="hero">
+    <span class="tag">LeetCode 1863</span><span class="tag">Easy</span><span class="tag">Backtracking</span>
+    <h1>Sum of All Subset XOR Totals</h1>
+    <p>Visit every subset, XOR its numbers, and add up all the results.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span> The problem</h2>
+    <div class="two">
+      <div>
+        <p class="big">The <b>XOR total</b> of an array is the XOR of all its elements (<b>0</b> for an empty array).
+           Given <code>nums</code>, return the <b>sum of the XOR totals of every subset</b> of <code>nums</code>.</p>
+        <p class="note">Constraints: 1 ≤ n ≤ 12, 1 ≤ nums[i] ≤ 20. A subset can be chosen by position, so repeated values still count separately.</p>
+      </div>
+      <div class="box ex">
+        <b>Example: nums = [5, 1, 6]</b>
+        <div id="exTable" style="overflow:auto;max-height:260px;margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span> The key idea: every node is a subset</h2>
+    <p class="big">Build subsets one number at a time. Keep a running XOR <code>cur</code>. <b>Every call to <code>dfs</code> is one subset</b>, so add <code>cur</code> to the total as soon as you arrive. Then try adding each later number.</p>
+    <div class="three">
+      <div class="step s1"><h4>1. Choose</h4><p>Take <code style="background:rgba(255,255,255,.25)">nums[i]</code> and XOR it into <code style="background:rgba(255,255,255,.25)">cur</code>.</p></div>
+      <div class="step s2"><h4>2. Explore</h4><p>Call <code style="background:rgba(255,255,255,.25)">dfs(i + 1, cur ^ nums[i])</code>. Starting at <code style="background:rgba(255,255,255,.25)">i + 1</code> means no number is used twice and no subset appears twice.</p></div>
+      <div class="step s3"><h4>3. Un-choose</h4><p>Nothing to undo by hand. <code style="background:rgba(255,255,255,.25)">cur</code> is passed by value, so the child's XOR disappears when it returns.</p></div>
+    </div>
+    <p style="margin-top:14px"><b>XOR refresher:</b> <code>a ^ a = 0</code>, <code>a ^ 0 = a</code>, and order doesn't matter. Each bit is 1 when the two bits differ.
+       For example <code class="bits">5 ^ 1 = 101 ^ 001 = 100 = 4</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span> Python code visualizer</h2>
+    <p>Step through the real algorithm. Each step shows the line being run, the <b>call stack</b> with each frame's variables, and the running <b>total</b>.</p>
+    <div class="controls">
+      <label>nums = <input type="text" id="nums" value="5, 1, 6" size="18"></label>
+      <select id="preset">
+        <option value="5, 1, 6">[5, 1, 6] → 28</option>
+        <option value="1, 3">[1, 3] → 6</option>
+        <option value="3, 4, 5, 6, 7, 8">[3, 4, 5, 6, 7, 8] → 480</option>
+      </select>
+      <button id="load">Load</button>
+      <span class="note">(up to 6 numbers for the visualizer)</span>
+    </div>
+    <div class="controls">
+      <button class="sec" id="first">⏮</button>
+      <button class="sec" id="prev">◀ Prev</button>
+      <button id="next">Next ▶</button>
+      <button class="sec" id="auto">Auto-play</button>
+      <label>speed <input type="range" id="speed" min="1" max="10" value="6" style="min-width:90px;flex:none"></label>
+      <input type="range" id="scrub" min="0" max="0" value="0">
+      <span class="note" id="info"></span>
+    </div>
+    <div class="viz">
+      <div><h3>Python code</h3><div class="code" id="code"></div></div>
+      <div><h3>Call stack (top = current)</h3><div class="stack" id="stack"></div></div>
+      <div>
+        <h3>Running total</h3>
+        <div class="box"><div class="total" id="total">0</div></div>
+        <h3 style="margin-top:14px">What just happened</h3>
+        <div class="box msg" id="msg"></div>
+        <h3 style="margin-top:14px">Subsets visited so far (XOR)</h3>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span> The solution</h2>
+    <div class="two">
+<pre>class Solution:
+    def subsetXORSum(self, nums):
+        total = 0
+
+        def dfs(start, cur):
+            nonlocal total
+            total += cur                  <span class="c"># this call = one subset</span>
+            for i in range(start, len(nums)):
+                dfs(i + 1, cur ^ nums[i]) <span class="c"># choose + explore</span>
+
+        dfs(0, 0)                         <span class="c"># empty subset: XOR 0</span>
+        return total</pre>
+      <div>
+        <table>
+          <tr><th>Cost</th><th></th></tr>
+          <tr><td>Subsets visited</td><td>2<sup>n</sup> (each call is a different subset, from <code>nC0 + nC1 + … + nCn</code>)</td></tr>
+          <tr><td>Time</td><td>O(2<sup>n</sup>), at most 4096 calls for n = 12</td></tr>
+          <tr><td>Space</td><td>O(n) recursion depth</td></tr>
+        </table>
+        <p class="note">Same family as <b>Subsets</b> and <b>Binary Watch (401)</b>: choose any number of items, with a <code>start</code> index to avoid repeats. Here every node counts, not only the leaves.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span> Bonus: the O(n) bit trick</h2>
+    <div class="two">
+      <div>
+        <p class="big">Look at one bit position. If <b>any</b> number has that bit set, then exactly <b>half</b> of the 2<sup>n</sup> subsets have it set in their XOR (the other half cancel). So each such bit adds its value × 2<sup>n−1</sup>.</p>
+        <p class="big"><b>Answer = (OR of all numbers) × 2<sup>n−1</sup></b></p>
+<pre>def subsetXORSum(nums):
+    acc = 0
+    for x in nums: acc |= x
+    return acc << (len(nums) - 1)</pre>
+      </div>
+      <div class="box">
+        <b>Check with [5, 1, 6]</b>
+        <table class="bits" style="margin-top:6px">
+          <tr><td>5</td><td>101</td></tr><tr><td>1</td><td>001</td></tr><tr><td>6</td><td>110</td></tr>
+          <tr><th>OR</th><th>111 = 7</th></tr>
+        </table>
+        <p style="margin:8px 0 0"><code>7 × 2<sup>3−1</sup> = 7 × 4 = 28</code> ✓. The backtracking and the bit trick agree.</p>
+        <p class="note" style="margin-bottom:0">Backtracking is the one to learn here. The trick is worth knowing, but it only works because of XOR's structure.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">6</span> FAQ</h2>
+
+    <details open>
+      <summary>A normal <code>for</code> loop controls its iterations. Who controls the loop when there is recursion inside it?</summary>
+      <div class="ans">
+        <div class="two">
+          <div class="box">
+            <b>Example A: plain loop</b>
+<pre style="margin:8px 0">for i in range(3):
+    print(i)</pre>
+            <p style="margin:0">The loop is in charge. <code>range(3)</code> fixes how many passes happen. Pass 1 finishes, then pass 2 starts, and so on. Nothing else can pause or reorder it.</p>
+            <div class="grow" id="plainRow" style="margin-top:8px"></div>
+          </div>
+          <div class="box">
+            <b>Example B: loop with recursion inside</b>
+<pre style="margin:8px 0">def dfs(start):
+    for i in range(start, 3):
+        dfs(i + 1)        # the loop is stuck here until the child returns</pre>
+            <p style="margin:0">The loop <b>starts</b> a pass, but the pass cannot finish until the recursive call comes back. While the child runs, the parent's loop is <b>paused</b>. Its <code>i</code> is kept in its own frame on the stack.</p>
+          </div>
+        </div>
+
+        <p style="margin-top:14px"><b>Watch it:</b> letters A, B, C, going 2 levels deep. Each line shows a loop being <b>started</b>, <b>paused</b> while a child runs, <b>resumed</b> when the child returns, and <b>ended</b>.</p>
+        <div class="controls" style="margin-top:6px"><button id="tlPlay">▶ Reveal step by step</button><button class="sec" id="tlAll">Show all</button></div>
+        <div class="tl" id="tl"></div>
+
+        <table class="vs" style="margin-top:14px">
+          <tr><th></th><th>Plain <code>for</code> loop</th><th><code>for</code> loop with recursion</th></tr>
+          <tr><td>Number of passes decided by</td><td>The loop's <code>range</code> only.</td><td><code>range(start, n)</code>, where <code>start</code> comes from the <b>parent's</b> call (<code>i + 1</code>). Different frames get different ranges.</td></tr>
+          <tr><td>What to pick next (<code>i</code>)</td><td>The loop adds 1 after each pass.</td><td>Same <code>+1</code>, but <b>only after the child returns</b>. The recursion decides <b>when</b>.</td></tr>
+          <tr><td><b>When</b> does the next pass start?</td><td>Right after the body finishes.</td><td>After the whole <b>subtree</b> below that pass finishes and returns.</td></tr>
+          <tr><td><b>Where</b> is <code>i</code> stored?</td><td>In one local variable.</td><td>In <b>every frame on the call stack</b>, one saved <code>i</code> per level, all alive at the same time.</td></tr>
+          <tr><td>What <code>return</code> does</td><td>Leaves the function, so the loop ends early (<code>return 0</code> inside the loop).</td><td>In the <b>child</b>: ends only the child, and the parent's loop resumes. In the <b>loop's own function</b>: ends that loop.</td></tr>
+          <tr><td>How many loops exist at once</td><td>One.</td><td>One <b>per active frame</b>: the depth of the stack, all paused except the top one.</td></tr>
+        </table>
+        <p style="margin-top:10px"><b>In short:</b> the <code>for</code> decides <i>what comes next in its own list</i>. <b>The recursion decides when the loop gets to move on</b>, and <b>the stack decides where</b> each loop is remembered. The loop alone is no longer in control.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>What is the "loop inside a loop" method, and how is it different from the backtracking above?</summary>
+      <div class="ans">
+        <p>It builds the subsets <b>iteratively, with no recursion</b>. The <b>outer loop</b> takes one number at a time. The <b>inner loop</b> walks over every XOR built so far and creates a new one with that number added. So each number <b>doubles</b> the list.</p>
+<pre>xors = [0]                          # the empty subset
+for x in nums:                      # outer loop: one number at a time
+    for k in range(len(xors)):      # inner loop: every subset made so far
+        xors.append(xors[k] ^ x)    # ...with x added
+return sum(xors)</pre>
+        <p style="margin-top:10px"><b>Try it:</b> pick numbers and press the button to watch the list double after each outer pass.</p>
+        <div class="controls">
+          <label>nums = <input type="text" id="nn" value="5, 1, 6" size="14"></label>
+          <button id="nnRun">Show passes</button>
+        </div>
+        <div id="nnOut"></div>
+        <table class="vs" style="margin-top:12px">
+          <tr><th></th><th>Backtracking (<code>for</code> + recursion)</th><th>Loop in loop (iterative)</th></tr>
+          <tr><td>How subsets are made</td><td>Walk a tree depth-first. Each call is one subset.</td><td>Start with <code>[0]</code>. Each number copies the list and adds itself.</td></tr>
+          <tr><td>Who remembers where we are?</td><td>The <b>call stack</b>. Each frame saves its own <code>i</code>.</td><td>Nothing to remember. The <b>list</b> itself holds all the progress.</td></tr>
+          <tr><td>Un-choose / <code>return</code></td><td>Yes. A child's <code>return</code> undoes its choice and resumes the parent's loop.</td><td>No undoing at all. Nothing is ever taken back.</td></tr>
+          <tr><td>The <code>start</code> index</td><td>Needed (<code>i + 1</code>) to avoid repeats.</td><td>Not needed. Each number is handled once, in order.</td></tr>
+          <tr><td>Memory</td><td>O(n) stack depth</td><td>O(2<sup>n</sup>) to store the whole list</td></tr>
+          <tr><td>Time</td><td>O(2<sup>n</sup>)</td><td>O(2<sup>n</sup>), the same</td></tr>
+          <tr><td>Can it prune?</td><td><b>Yes.</b> A <code>return</code> can cut off a whole branch early.</td><td><b>No.</b> It always builds everything.</td></tr>
+          <tr><td>Is it backtracking?</td><td>Yes</td><td>No. It's iterative subset building.</td></tr>
+        </table>
+        <p style="margin-top:10px"><b>Why learn the backtracking one?</b> This problem has nothing to prune, so both work equally well. But the loop-in-loop trick fails as soon as you need rules ("sum must equal target", "no two queens attack"), because it cannot stop a bad branch early. Backtracking can.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>What is the include / exclude method, and how is it different?</summary>
+      <div class="ans">
+        <p>It is backtracking <b>without a <code>for</code> loop</b>. For each number you make exactly two calls: <b>take it</b> or <b>skip it</b>. Subsets are counted only when you reach the end.</p>
+<pre>def go(i, cur):
+    if i == len(nums): return cur          # a finished subset
+    return go(i + 1, cur ^ nums[i]) + go(i + 1, cur)   # take it + skip it</pre>
+        <table class="vs">
+          <tr><th></th><th>for + <code>start</code> (this page)</th><th>include / exclude</th></tr>
+          <tr><td>Branches per call</td><td>As many as there are numbers left</td><td>Always 2</td></tr>
+          <tr><td>Where subsets are counted</td><td>At <b>every</b> node (<code>total += cur</code>)</td><td>Only at the <b>leaves</b> (<code>i == len(nums)</code>)</td></tr>
+          <tr><td>Calls</td><td>2<sup>n</sup></td><td>2<sup>n+1</sup> − 1</td></tr>
+          <tr><td>Needs <code>start</code>?</td><td>Yes</td><td>No. The index <code>i</code> only moves forward.</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>Why does <code>dfs</code> add to the total on <i>every</i> call, not only at the end?</summary>
+      <div class="ans"><p>Because <b>every call is already a complete subset</b>. <code>dfs(1, 5)</code> means "the subset [5] has XOR 5", so it counts right now. There is no "finished" condition like in Permutations, where only full-length answers count.</p></div>
+    </details>
+
+    <details>
+      <summary>Why <code>dfs(i + 1, …)</code> and not <code>dfs(i, …)</code> or <code>dfs(0, …)</code>?</summary>
+      <div class="ans"><p><code>i + 1</code> makes sure a number is never used twice and a subset is never built in two orders. <code>dfs(i, …)</code> could reuse <code>nums[i]</code> (<code>x ^ x = 0</code> would corrupt the count). <code>dfs(0, …)</code> would give both [5, 1] and [1, 5], double counting the same subset.</p></div>
+    </details>
+
+    <details>
+      <summary>Where is the "un-choose" step? I don't see <code>pop()</code>.</summary>
+      <div class="ans"><p>You don't need one, because <code>cur ^ nums[i]</code> creates a <b>new value</b> that is passed to the child. The parent's own <code>cur</code> never changes. When the child returns, its frame is popped and its XOR disappears, which is the undo. (If you used a list and <code>path.append</code>, you would need an explicit <code>pop()</code>.)</p></div>
+    </details>
+
+    <details>
+      <summary>Does the empty subset count? What about repeated numbers?</summary>
+      <div class="ans"><p>Yes, the empty subset counts, with XOR <b>0</b>. It adds nothing, but it is the first call, <code>dfs(0, 0)</code>. Repeated numbers are separate elements chosen by <b>position</b>, so <code>[1, 1]</code> has subsets [], [1], [1], [1, 1] with XORs 0, 1, 1, 0, summing to 2.</p></div>
+    </details>
+
+    <details>
+      <summary>If the bit trick is O(n), why not just use it?</summary>
+      <div class="ans"><p>You can, and it is the fastest. But it only works because XOR has a special structure, and an interviewer will often want to see the subset enumeration first. The backtracking pattern, with <code>start</code>, the stack and <code>return</code>, carries over to Subsets, Combinations and Permutations. The trick does not.</p></div>
+    </details>
+  </div>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- section 1: example table for [5,1,6] ----
+(function () {
+  const nums = [5, 1, 6], rows = [];
+  let sum = 0;
+  for (let mask = 0; mask < 8; mask++) {
+    const sub = nums.filter((_, i) => mask >> i & 1);
+    const x = sub.reduce((a, b) => a ^ b, 0); sum += x;
+    rows.push(`<tr><td>[${sub.join(', ')}]</td><td class="bits">${x.toString(2).padStart(3, '0')}</td><td><b>${x}</b></td></tr>`);
+  }
+  $('exTable').innerHTML = `<table><tr><th>subset</th><th>XOR (binary)</th><th>XOR</th></tr>${rows.join('')}<tr><th colspan="2">sum of all</th><th>${sum}</th></tr></table>`;
+})();
+
+// ---- section 3: visualizer ----
+const PY = [
+ 'class Solution:',
+ '    def subsetXORSum(self, nums):',
+ '        total = 0',
+ '        def dfs(start, cur):',
+ '            nonlocal total',
+ '            total += cur',
+ '            for i in range(start, len(nums)):',
+ '                dfs(i + 1, cur ^ nums[i])',
+ '        dfs(0, 0)',
+ '        return total',
+];
+$('code').innerHTML = PY.map((l, i) => `<span class="ln"><span class="no">${i + 1}</span><span>${l}</span></span>`).join('');
+
+function build(nums) {
+  const steps = [], stack = [], seen = [];
+  let total = 0;
+  const snap = (line, cls, msg) => steps.push({
+    line, cls, msg, total,
+    stack: stack.map(f => ({...f, sub:[...f.sub]})),
+    seen: seen.map(s => ({...s})),
+  });
+  function dfs(start, cur, sub) {
+    const f = {start, cur, i:null, sub};
+    stack.push(f);
+    snap(3, '', `Call <b>dfs(start=${start}, cur=${cur})</b>. This call stands for the subset <b>[${sub.join(', ')}]</b>, whose XOR is ${cur}.`);
+    total += cur; seen.push({sub:[...sub], x:cur, isNew:true});
+    snap(5, 'add', `<b>total += ${cur}</b>, so total = ${total}. Subset [${sub.join(', ')}] is counted.`);
+    seen[seen.length - 1].isNew = false;
+    for (let i = start; i < nums.length; i++) {
+      f.i = i;
+      snap(6, '', `The <b>for</b> picks i = ${i}, number ${nums[i]}. The frame saves i = ${i}.`);
+      snap(7, '', `<b>Choose</b> ${nums[i]}: call dfs(${i + 1}, ${cur} ^ ${nums[i]} = ${cur ^ nums[i]}).`);
+      dfs(i + 1, cur ^ nums[i], [...sub, nums[i]]);
+      snap(7, 'res', `Child returned. This frame still remembers i = ${i}, so its loop <b>resumes</b> with i = ${i + 1}. The child's XOR is gone (un-choose).`);
+    }
+    f.i = null;
+    snap(6, 'res', `range(${start}, ${nums.length}) is used up. This call <b>returns</b> and its frame is popped.`);
+    stack.pop();
+  }
+  snap(8, '', `Top-level call: dfs(0, 0). Start with the empty subset, XOR 0.`);
+  dfs(0, 0, []);
+  snap(9, 'add', `<b>return total = ${total}</b>.`);
+  return steps;
+}
+
+let steps = [], pos = 0, timer = null;
+function render() {
+  const st = steps[pos], pv = pos ? steps[pos - 1] : null;
+  [...$('code').children].forEach((e, i) => e.className = 'ln' + (i === st.line ? ' active ' + st.cls : ''));
+  $('stack').innerHTML = st.stack.length ? st.stack.map((f, idx) => {
+    const top = idx === st.stack.length - 1;
+    const p = pv && pv.stack[idx] && pv.stack[idx].start === f.start && pv.stack[idx].sub.join() === f.sub.join() ? pv.stack[idx] : null;
+    const c = k => p && p[k] !== f[k] ? ' class="chg"' : '';
+    return `<div class="fr${top ? ' top' : ''}"><b>dfs()</b> <span style="color:var(--muted)">frame ${idx}${top ? ' · current' : ''}</span>
+      <table><tr><td>start</td><td>${f.start}</td></tr><tr><td>cur</td><td>${f.cur}</td></tr>
+      <tr><td>i</td><td${c('i')}>${f.i === null ? '—' : f.i}</td></tr><tr><td>subset</td><td>[${f.sub.join(', ')}]</td></tr></table></div>`;
+  }).join('') : '<div class="note">(stack is empty)</div>';
+  $('total').textContent = st.total;
+  $('msg').innerHTML = st.msg;
+  $('chips').innerHTML = st.seen.map(s => `<span class="chip${s.isNew ? ' new' : ''}">[${s.sub.join(',')}] → ${s.x}</span>`).join('') || '<span class="note">none yet</span>';
+  $('scrub').value = pos;
+  $('info').textContent = `step ${pos + 1} / ${steps.length}`;
+}
+function load() {
+  stop();
+  const nums = $('nums').value.split(',').map(s => parseInt(s, 10)).filter(n => !isNaN(n) && n >= 0 && n <= 20).slice(0, 6);
+  if (!nums.length) return;
+  $('nums').value = nums.join(', ');
+  steps = build(nums); pos = 0; $('scrub').max = steps.length - 1; render();
+}
+const go = d => { pos = Math.max(0, Math.min(steps.length - 1, pos + d)); render(); return pos < steps.length - 1; };
+function stop() { clearInterval(timer); timer = null; $('auto').textContent = 'Auto-play'; }
+$('load').onclick = load;
+$('preset').onchange = () => { $('nums').value = $('preset').value; load(); };
+$('next').onclick = () => go(1); $('prev').onclick = () => go(-1);
+$('first').onclick = () => { pos = 0; render(); };
+$('scrub').oninput = e => { pos = +e.target.value; render(); };
+$('auto').onclick = () => {
+  if (timer) return stop();
+  $('auto').textContent = 'Pause';
+  timer = setInterval(() => { if (!go(1)) stop(); }, 1050 - $('speed').value * 90);
+};
+$('speed').oninput = () => { if (timer) { stop(); $('auto').click(); } };
+document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+load();
+
+// FAQ: loop-in-loop passes
+function nnShow() {
+  const nums = $('nn').value.split(',').map(x => parseInt(x, 10)).filter(n => !isNaN(n) && n >= 0 && n <= 20).slice(0, 5);
+  if (!nums.length) return;
+  let xors = [0], html = `<div class="grow"><span class="lab">start</span><span class="gc">0</span></div>`;
+  nums.forEach(x => {
+    const n = xors.length, add = xors.map(v => v ^ x);
+    html += `<div class="grow"><span class="lab">outer: x = ${x}</span>` +
+      xors.map(v => `<span class="gc">${v}</span>`).join('') +
+      add.map(v => `<span class="gc new">${v}</span>`).join('') +
+      `<span class="note">&nbsp;${n} → ${n * 2}</span></div>`;
+    xors = xors.concat(add);
+  });
+  html += `<p><b>sum(xors) = ${xors.reduce((a, b) => a + b, 0)}</b> (${xors.length} subsets = 2<sup>${nums.length}</sup>). Green = new values added in that pass (each old value XOR x).</p>`;
+  $('nnOut').innerHTML = html;
+}
+$('nnRun').onclick = nnShow; nnShow();
+
+// FAQ: when/where the loop is controlled
+(function () {
+  document.getElementById('plainRow').innerHTML = [0, 1, 2].map(i => `<span class="gc new">pass ${i}: i = ${i}</span>`).join('<span class="note">→</span>') + '<span class="note">→ ends</span>';
+  const L = ['A', 'B', 'C'], ev = [];
+  (function dfs(start, depth) {
+    const ind = '    '.repeat(depth);
+    ev.push(['CALL', ind, `dfs(start=${start})  [frame ${depth} pushed]`]);
+    if (depth === 2) { ev.push(['END', ind, 'depth limit reached: return (frame popped), no loop here']); return; }
+    for (let i = start; i < 3; i++) {
+      ev.push(['LOOP', ind, `for pass: i = ${i} (${L[i]}), saved in frame ${depth}`]);
+      ev.push(['PAUSE', ind, `loop of frame ${depth} PAUSED: waiting for dfs(${i + 1})`]);
+      dfs(i + 1, depth + 1);
+      ev.push(['RESUME', ind, `child returned: loop of frame ${depth} RESUMES from saved i = ${i}${i + 1 < 3 ? ', next i = ' + (i + 1) : ', nothing left'}`]);
+    }
+    ev.push(['END', ind, `range(${start}, 3) used up: loop of frame ${depth} ENDS, return`]);
+  })(0, 0);
+  const tl = document.getElementById('tl');
+  const line = e => `<div><span class="t ${e[0]}">${e[0]}</span>${e[1]}<span class="${e[0]}">${e[2]}</span></div>`;
+  let shown = 0, timer = null;
+  const draw = n => { shown = n; tl.innerHTML = ev.slice(0, n).map(line).join(''); tl.scrollTop = tl.scrollHeight; };
+  document.getElementById('tlAll').onclick = () => { clearInterval(timer); timer = null; draw(ev.length); };
+  document.getElementById('tlPlay').onclick = () => {
+    clearInterval(timer); draw(0);
+    timer = setInterval(() => { if (shown >= ev.length) { clearInterval(timer); timer = null; } else draw(shown + 1); }, 450);
+  };
+  draw(ev.length);
+})();
+</script>
+</body>
+</html>
