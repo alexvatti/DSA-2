@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtracking framework — common vs different</title><link rel="stylesheet" href="style.css"></head>
+<body class="acc-fw">
+<header><nav class="top"><a href="../framework/index.html">★ Framework</a><a href="../401-binary-watch/index.html">401 Binary Watch</a><a href="../1863-subset-xor/index.html">1863 Subset XOR Totals</a><a href="../77-combinations/index.html">77 Combinations</a><a href="../78-subsets/index.html">78 Subsets</a></nav><h1>★ One framework, four problems</h1>
+<p>Binary Watch · Subset XOR Totals · Combinations · Subsets — what stays the same, and the few slots that change.</p></header>
+<main>
+<section class="panel"><h2>1. The template</h2>
+<p>Every backtracking solution here is this skeleton. Only the content of the <b>coloured slots</b> changes.</p>
+<pre class="tpl"><code>def solve(input):
+    result = ...                       # what we collect
+    state  = ...                       # path / running numbers
+
+    def backtrack(start, state):
+        if <b>PRUNE</b>: return                # <span class="rb r-prune">prune</span>  this branch can never be valid
+        if <b>SAVE-CONDITION</b>:              # <span class="rb r-save">save</span>   a complete answer (or: every node is one)
+            result.append(...); return
+        for i in range(start, <b>END</b>):     # <span class="rb r-loop">loop</span>   candidates, never looking back
+            <b>choose</b>(i)                    # <span class="rb r-choose">choose</span> put candidate i into the state
+            backtrack(i + 1, state)       # <span class="rb r-explore">explore</span> solve the rest, from i+1
+            <b>undo</b>(i)                      # <span class="rb r-undo">undo</span>   restore the state for the next candidate
+
+    backtrack(0, initial_state)
+    return result</code></pre>
+<div class="callout"><b>The one idea behind all of it:</b> build the answer one decision at a time; whenever a decision leads to a dead end or a finished answer, <b>step back</b> (undo) and try the next decision. The <code>start → i + 1</code> loop guarantees we never build the same selection in two different orders.</div></section>
+
+<section class="panel"><h2>2. What is common (all four)</h2><ul>
+<li><span class="key" style="background:#2457d6"></span><b>The loop</b> <code>for i in range(start, …)</code> — candidates always come from <code>start</code> onward.</li>
+<li><b>The recursive call uses <code>i + 1</code></b> — an element is used at most once, and order of selection never matters (no <code>[1,2]</code> and <code>[2,1]</code> both).</li>
+<li><b>The recursion tree is the same shape:</b> each node = one partial selection; each child = one more candidate with a larger index.</li>
+<li><b>Choose → explore → undo</b> always exist; they are sometimes written as separate lines (list state) and sometimes folded into the call arguments (number state).</li></ul></section>
+
+<section class="panel"><h2>3. What is different</h2>
+<ul><li><span class="key" style="background:#d4442e"></span><b>When to save</b> — at every node (Subsets, XOR), at a target size (Combinations), at a target count (Binary Watch).</li>
+<li><b>What the state is</b> — a list (<code>path</code>) when we need the actual subset; a number when we only need a value computed from it.</li>
+<li><b>What "save" does</b> — append a copy, add to a total, or format a string.</li>
+<li><b>Pruning</b> — none, or a validity check (Binary Watch), or a tighter loop bound (Combinations).</li></ul>
+<table><tr><th>Slot</th><th>401 Binary Watch</th><th>1863 Subset XOR</th><th>77 Combinations</th><th>78 Subsets</th></tr><tr><td><b>Question at each step</b></td><td>Which LED do I turn on next?</td><td>Which number do I add next?</td><td>Which number fills the next slot?</td><td>Which element do I add next?</td></tr><tr><td><b>Candidates (loop)</b></td><td>LEDs <code>start..9</code></td><td>indexes <code>start..n-1</code></td><td>numbers <code>start..n-need+1</code></td><td>indexes <code>start..n-1</code></td></tr><tr><td><b>State carried</b></td><td><code>remaining, hour, minute</code> (3 numbers)</td><td><code>cur_xor</code> (1 number)</td><td><code>path</code> (shared list)</td><td><code>path</code> (shared list)</td></tr><tr><td><span class="rb r-save">save</span> <b>when</b></td><td><code>remaining == 0</code> (leaf)</td><td><b>every</b> call</td><td><code>len(path) == k</code> (leaf)</td><td><b>every</b> call</td></tr><tr><td><span class="rb r-save">save</span> <b>what</b></td><td>the string <code>"h:mm"</code></td><td>adds <code>cur_xor</code> to <code>total</code></td><td><code>path.copy()</code></td><td><code>path.copy()</code></td></tr><tr><td><span class="rb r-prune">prune</span></td><td><code>hour &gt; 11 or minute &gt; 59</code> (checked first)</td><td>none</td><td>loop bound <code>n − need + 1</code></td><td>none</td></tr><tr><td><span class="rb r-explore">explore</span> <b>recurse with</b></td><td><code>i + 1</code></td><td><code>i + 1</code></td><td><code>i + 1</code></td><td><code>i + 1</code></td></tr><tr><td><span class="rb r-undo">undo</span></td><td>implicit (values passed in)</td><td>implicit (value passed in)</td><td><code>path.pop()</code></td><td><code>path.pop()</code></td></tr><tr><td><b>Returns</b></td><td>list of strings</td><td>one integer</td><td>list of lists (size k)</td><td>list of lists (all sizes)</td></tr><tr><td><b>Answer count</b></td><td>depends on turnedOn (0…190)</td><td>1 number (from 2<sup>n</sup> subsets)</td><td>C(n, k)</td><td>2<sup>n</sup></td></tr></table></section>
+
+<section class="panel"><h2>4. See it in the code — compare any two</h2>
+<div class="controls"><label>Left <select id="selA"></select></label><label>Right <select id="selB"></select></label>
+<span style="margin-left:12px">Show:
+<label><input type="radio" name="mode" value="all" checked> all</label>
+<label><input type="radio" name="mode" value="common"> <span class="key" style="background:#2457d6"></span>common</label>
+<label><input type="radio" name="mode" value="diff"> <span class="key" style="background:#d4442e"></span>different (save / prune)</label></span></div>
+<div class="pair"><div><pre class="vcode" id="codeA"></pre></div><div><pre class="vcode" id="codeB"></pre></div></div>
+<p class="muted">Blue bar = common slots (loop / choose / explore / undo). Red bar = slots that differ (save / prune). Untagged lines are setup.</p></section>
+
+<section class="panel"><h2>5. How to pick the slots for a new problem</h2>
+<table><tr><th>Ask yourself</th><th>If the answer is…</th><th>Then</th></tr><tr><td>Is every partial selection already an answer?</td><td>yes (subsets, XOR totals)</td><td>Save on entry; no base case.</td></tr><tr><td>Do I need a specific size or total?</td><td>yes (k numbers, n LEDs, a target sum)</td><td>Save when it is reached, then <code>return</code>.</td></tr><tr><td>Can I tell early that no completion can work?</td><td>yes</td><td>Add a <b>prune</b> (a check, or a tighter loop bound).</td></tr><tr><td>Do I need the selected items themselves?</td><td>yes</td><td>State = list; <code>append</code> / <code>pop</code>; save <code>.copy()</code>.</td></tr><tr><td>Do I only need a value computed from them?</td><td>yes</td><td>State = number(s) passed as arguments; undo is implicit.</td></tr><tr><td>Can an item be used again? Are there duplicates?</td><td>—</td><td>Not in these four. Reuse → recurse with <code>i</code>; duplicates → sort and skip equal neighbours (next problems).</td></tr></table></section>
+</main>
+<script src="script.js"></script></body></html>
