@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>78 · Subsets — Backtracking</title><link rel="stylesheet" href="style.css"></head>
+<body class="acc-78">
+<header><nav class="top"><a href="../framework/index.html">★ Framework</a><a href="../401-binary-watch/index.html">401 Binary Watch</a><a href="../1863-subset-xor/index.html">1863 Subset XOR Totals</a><a href="../77-combinations/index.html">77 Combinations</a><a href="../78-subsets/index.html" class=here>78 Subsets</a></nav><h1>78 · Subsets</h1><p>Return the power set — every possible selection · <a style="color:#9fc0ff" href="https://leetcode.com/problems/subsets/" target="_blank" rel="noopener">LeetCode ↗</a></p></header>
+<main>
+<section class="panel"><h2>1. The problem, in detail</h2>
+<p>You are given an integer array <code>nums</code> whose elements are all <b>unique</b>. Return <b>all possible subsets</b> (the <i>power set</i>).</p>
+<p>A subset is any selection of the elements, including selecting none and selecting all. The answer <b>must not contain duplicate subsets</b>, and may be returned in <b>any order</b>.</p>
+<h3>Input</h3><p>An integer array <code>nums</code>.</p>
+<h3>Output</h3><p>A list of lists: every subset of <code>nums</code>, once each, in any order.</p>
+<h3>Constraints</h3><ul><li><code>1 &lt;= nums.length &lt;= 10</code></li><li><code>-10 &lt;= nums[i] &lt;= 10</code></li><li>All numbers of <code>nums</code> are <b>unique</b>.</li></ul>
+<h3>Examples (from the problem)</h3><table><tr><th>Input</th><th>Output</th></tr><tr><td><code>nums = [1,2,3]</code></td><td><code>[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]</code></td></tr><tr><td><code>nums = [0]</code></td><td><code>[[],[0]]</code></td></tr></table>
+<h3>Nothing assumed — what the statement does and doesn't say</h3><ul>
+<li><b>The empty subset <code>[]</code> and the full array are both answers.</b></li>
+<li><b>Order inside a subset does not matter</b>, so <code>[1,2]</code> and <code>[2,1]</code> are the same subset and appear once. We'll write elements in the same order as in <code>nums</code>.</li>
+<li><b>Elements are unique</b>, so we don't need any duplicate-skipping logic (that is the harder follow-up, Subsets II).</li>
+<li>Numbers may be <b>negative</b> or 0; that has no effect on the algorithm because we never do arithmetic on them.</li>
+<li>The answer always has exactly <b>2<sup>n</sup></b> subsets: 1024 for n = 10.</li></ul>
+</section>
+
+<section class="panel"><h2>2. How to think about it</h2><ul><li><b>The choice:</b> which later element do I add next?</li>
+<li><b>The state:</b> <code>path</code> (the subset built so far) and <code>start</code>.</li>
+<li><b>Save at every node.</b> Unlike Combinations there's no length to wait for — any path is already a valid subset, so we save on <i>entry</i>. The very first save is the empty subset.</li>
+<li><b>Loop from <code>start</code>, recurse with <code>i + 1</code>:</b> only later indexes can follow, so each subset is generated exactly once, in index order.</li>
+<li><b>No pruning:</b> every branch leads to valid subsets.</li>
+<li><b>Choose / explore / undo:</b> the full three-line pattern with a shared list: <code>append</code>, recurse, <code>pop</code>. Save a <code>copy()</code>.</li></ul></section>
+
+<section class="panel"><h2>3. The code, run step by step</h2>
+<p class="muted">Language: Python. The trace below is produced by running this exact algorithm, not a hand-made animation.</p>
+<div class="controls"><label>nums = <input id="nums" value="1,2,3" size="22"></label><button class="run" id="go">Load</button><span class="muted">distinct numbers only</span></div><div class="err" id="err"></div>
+<div class="legend"><b>Framework tags on each line:</b>
+<span class="rb r-prune">prune</span><span class="rb r-save">save</span><span class="rb r-loop">loop</span><span class="rb r-choose">choose</span><span class="rb r-explore">explore</span><span class="rb r-undo">undo</span>
+<span class="muted">— the same six slots in every problem. <a href="../framework/index.html">See them side by side →</a></span></div>
+<div class="controls">
+<button class="sec" id="reset">⏮ Reset</button><button class="sec" id="prev">◀ Prev</button><button class="run" id="next">Next ▶</button>
+<button class="sec" id="play">▶ Auto-play</button><button class="sec" id="end">⏭ Run to end</button>
+<label class="muted">speed <select id="speed"><option value="1200">slow</option><option value="600" selected>medium</option><option value="150">fast</option></select></label>
+<span class="ctr" id="ctr"></span></div>
+<div class="vgrid">
+<div><pre class="vcode" id="code"></pre></div>
+<div><div class="vmsg" id="msg"></div><div id="state"></div>
+<div class="vrow"><div><b>Call stack (top first)</b><div id="stack"></div></div>
+<div><b>Saved so far (<span id="rc">0</span>)</b><div id="results"></div></div></div></div></div>
+<p class="muted">Tip: use the ← / → keys to step. The highlighted line is the line about to run; the message explains why.</p>
+<h3>What each tagged line does here</h3><table><tr><th>Tag</th><th>Line</th><th>What it does here</th></tr><tr><td><span class="rb r-save">save</span></td><td><code>result.append(path.copy())</code></td><td>First line of the function: every path is a subset.</td></tr><tr><td><span class="rb r-loop">loop</span></td><td><code>for i in range(start, len(nums))</code></td><td>Candidates = later elements.</td></tr><tr><td><span class="rb r-choose">choose</span></td><td><code>path.append(nums[i])</code></td><td>Add the element.</td></tr><tr><td><span class="rb r-explore">explore</span></td><td><code>backtrack(i + 1)</code></td><td>Continue with later elements only.</td></tr><tr><td><span class="rb r-undo">undo</span></td><td><code>path.pop()</code></td><td>Remove it again for the next iteration.</td></tr><tr><td><span class="rb r-prune">prune</span></td><td>—</td><td>None here.</td></tr></table>
+</section>
+
+
+<section class="panel"><h2>4. Common vs different — this problem against the other three</h2>
+<p><p>This is the <b>base template</b> that the others bend: save at every node, loop from <code>start</code>, choose → explore(<code>i+1</code>) → undo. Subset XOR keeps the same shape but replaces the list with a number; Combinations only saves at length k and prunes the loop; Binary Watch saves at <code>remaining == 0</code> and prunes on invalid times.</p></p><div class="two"><div class="com"><h3><span class="sw" style="background:#4f9dff"></span>Common to all four</h3><ul>
+<li>The <b>loop</b> <code>for i in range(start, …)</code> — candidates come from <code>start</code> onward.</li>
+<li>Recurse with <b><code>i + 1</code></b> — each item used once, no repeated orders.</li>
+<li><b>Choose → explore → undo</b> always happen (separate lines for a list, folded into the call for numbers).</li>
+<li>Same recursion-tree shape: a node = one partial selection.</li></ul></div>
+<div class="dif"><h3><span class="sw" style="background:#ff5d6c"></span>Different between them</h3><ul>
+<li><b>When to save:</b> every node, at size k, or at <code>remaining == 0</code>.</li>
+<li><b>What the state is:</b> a list, or one/few numbers.</li>
+<li><b>What save does:</b> append a copy, add to a total, or format a string.</li>
+<li><b>Pruning:</b> none, a validity check, or a tighter loop bound.</li></ul></div></div>
+<p class="muted">In the code above, the <span class="sw" style="background:#4f9dff"></span><b>blue bar</b> marks lines that are the same in all four problems and the <span class="sw" style="background:#ff5d6c"></span><b>red bar</b> marks lines that change.</p>
+<table class="cmp"><tr><th class="">Slot</th><th class="">401 Binary Watch</th><th class="">1863 Subset XOR</th><th class="">77 Combinations</th><th class="me">78 Subsets ◀ this page</th></tr><tr><td class=""><b>Question each step</b></td><td class="">Which LED next?</td><td class="">Which number to add?</td><td class="">Which number fills the next slot?</td><td class="me">Which element to add?</td></tr><tr><td class=""><b>Candidates (loop)</b></td><td class="">LEDs <code>start..9</code></td><td class="">indexes <code>start..n-1</code></td><td class="">numbers <code>start..n-need+1</code></td><td class="me">indexes <code>start..n-1</code></td></tr><tr><td class=""><b>State</b></td><td class=""><code>remaining, hour, minute</code></td><td class=""><code>cur_xor</code> (one number)</td><td class=""><code>path</code> (shared list)</td><td class="me"><code>path</code> (shared list)</td></tr><tr><td class=""><span class="rb r-save">save</span> <b>when</b></td><td class=""><code>remaining == 0</code> (leaf)</td><td class=""><b>every</b> call</td><td class=""><code>len(path) == k</code> (leaf)</td><td class="me"><b>every</b> call</td></tr><tr><td class=""><span class="rb r-save">save</span> <b>what</b></td><td class="">string <code>"h:mm"</code></td><td class="">adds to <code>total</code></td><td class=""><code>path.copy()</code></td><td class="me"><code>path.copy()</code></td></tr><tr><td class=""><span class="rb r-prune">prune</span></td><td class=""><code>hour&gt;11 or minute&gt;59</code></td><td class="">none</td><td class="">loop bound <code>n-need+1</code></td><td class="me">none</td></tr><tr><td class=""><span class="rb r-explore">explore</span> <b>recurse with</b></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class="me"><code>i + 1</code></td></tr><tr><td class=""><span class="rb r-undo">undo</span></td><td class="">implicit (by value)</td><td class="">implicit (by value)</td><td class=""><code>path.pop()</code></td><td class="me"><code>path.pop()</code></td></tr><tr><td class=""><b>Returns</b></td><td class="">list of strings</td><td class="">one integer</td><td class="">lists of size k</td><td class="me">lists of all sizes</td></tr></table>
+<p><a href="../framework/index.html">Open the full framework page (side-by-side code compare) →</a></p></section>
+
+<section class="panel"><h2>5. Cost</h2><p><b>Time:</b> O(n · 2<sup>n</sup>) — 2<sup>n</sup> subsets, each copied in up to O(n). <b>Space:</b> O(n) recursion depth, excluding the output.</p></section>
+</main>
+<script src="script.js"></script></body></html>
