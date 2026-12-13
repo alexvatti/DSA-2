@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1863 · Sum of All Subset XOR Totals — Backtracking</title><link rel="stylesheet" href="style.css"></head>
+<body class="acc-1863">
+<header><nav class="top"><a href="../framework/index.html">★ Framework</a><a href="../401-binary-watch/index.html">401 Binary Watch</a><a href="../1863-subset-xor/index.html" class=here>1863 Subset XOR Totals</a><a href="../77-combinations/index.html">77 Combinations</a><a href="../78-subsets/index.html">78 Subsets</a></nav><h1>1863 · Sum of All Subset XOR Totals</h1><p>Visit every subset and add up one number · <a style="color:#9fc0ff" href="https://leetcode.com/problems/sum-of-all-subset-xor-totals/" target="_blank" rel="noopener">LeetCode ↗</a></p></header>
+<main>
+<section class="panel hero"><h2>⚡ Subset XOR = Subsets + XOR</h2>
+<p><b>Take the Subsets (78) code. Keep everything and add the XOR → v2. Fold the list into one number → v1.</b> The loop and the <code>i + 1</code> recursion never change.</p>
+<div class="key2"><span><i style="background:#ffb703"></i>changed line</span><span><i style="background:#10b981"></i>added line</span><span><i style="background:#ff5d6c"></i>removed line</span><span><i style="background:#ccc"></i>no colour = identical to Subsets</span></div>
+<div class="tri">
+<div><h3>78 · Subsets</h3><pre><span>def backtrack(start):</span><span>    result.append(path.copy())</span><span>    for i in range(start, len(nums)):</span><span>        path.append(nums[i])</span><span>        backtrack(i + 1)</span><span>        path.pop()</span><span> </span><span>backtrack(0)</span><span>return result</span></pre></div>
+<div><h3>1863 · v2 — find subsets, then XOR</h3><pre><span>def backtrack(start):</span><span>    subsets.append(path.copy())</span><span>    for i in range(start, len(nums)):</span><span>        path.append(nums[i])</span><span>        backtrack(i + 1)</span><span>        path.pop()</span><span> </span><span>backtrack(0)</span><span class="add">total = 0</span><span class="add">for subset in subsets:</span><span class="add">    x = 0</span><span class="add">    for v in subset: x ^= v</span><span class="add">    total += x</span><span class="chg">return total</span></pre></div>
+<div><h3>1863 · v1 — XOR while walking</h3><pre><span class="chg">def backtrack(start, cur_xor):</span><span class="chg">    total += cur_xor</span><span>    for i in range(start, len(nums)):</span><span class="gone">        path.append(nums[i])</span><span class="chg">        backtrack(i + 1, cur_xor ^ nums[i])</span><span class="gone">        path.pop()</span><span> </span><span class="chg">backtrack(0, 0)</span><span class="chg">return total</span></pre></div>
+</div>
+<div class="jump"><button class="run" data-ver="1">▶ Run v1 (running XOR)</button><button class="run" data-ver="2">▶ Run v2 (subsets first)</button><button class="sec" onclick="location.href='../78-subsets/index.html'">Open Subsets (78) →</button></div>
+</section>
+<section class="panel"><h2>1. The problem, in detail</h2>
+<p>The <b>XOR total</b> of an array is the bitwise XOR (<code>^</code>) of all its elements, or <code>0</code> if the array is empty. Example: the XOR total of <code>[2,5,6]</code> is <code>2 ^ 5 ^ 6 = 1</code>.</p>
+<p>Given an array <code>nums</code>, take <b>every subset</b> of it, compute each subset's XOR total, and return the <b>sum of all those totals</b>.</p>
+<p>A <b>subset</b> is what you get by deleting some elements (possibly none, possibly all) from the array without reordering the rest.</p>
+<div class="callout"><b>XOR reminder:</b> <code>a ^ a = 0</code>, <code>a ^ 0 = a</code>, and the order does not matter. Bit by bit: equal bits give 0, different bits give 1.</div>
+<h3>Input</h3><p>An integer array <code>nums</code>.</p>
+<h3>Output</h3><p><b>A single integer</b> — the sum. (Unlike Subsets and Combinations, nothing is returned as a list.)</p>
+<h3>Constraints</h3><ul><li><code>1 &lt;= nums.length &lt;= 12</code></li><li><code>1 &lt;= nums[i] &lt;= 20</code></li></ul>
+<h3>Examples (from the problem)</h3><table><tr><th>Input</th><th>Output</th><th>Why</th></tr><tr><td><code>nums = [1,3]</code></td><td><code>6</code></td><td>[] → 0, [1] → 1, [3] → 3, [1,3] → 1^3 = 2; sum = 0+1+3+2 = 6.</td></tr><tr><td><code>nums = [5,1,6]</code></td><td><code>28</code></td><td>Subset totals: 0, 5, 1, 6, 4, 3, 7, 2.</td></tr><tr><td><code>nums = [3,4,5,6,7,8]</code></td><td><code>480</code></td><td>64 subsets, totals added.</td></tr></table>
+<h3>Nothing assumed — what the statement does and doesn't say</h3><ul>
+<li><b>The empty subset counts</b>, and contributes 0.</li>
+<li><b>Subsets are chosen by position, not by value.</b> The problem says subsets with the same elements are counted multiple times. For <code>[5,5]</code> the two single-element subsets are both counted: 0 + 5 + 5 + (5^5 = 0) = <b>10</b>.</li>
+<li><b>The numbers can repeat</b> in <code>nums</code> (the constraints only bound the value, they don't say unique). Our code is fine with that because it works on indexes.</li>
+<li>There are exactly 2<sup>n</sup> subsets, at most 4096 here, so visiting all of them is allowed.</li>
+<li>We don't need to <i>store</i> the subsets, only add their XOR to a total.</li></ul>
+</section>
+
+<section class="panel"><h2>2. How to think about it</h2><ul><li><b>The choice:</b> which next element do I add to the current subset?</li>
+<li><b>The state:</b> only <code>cur_xor</code> (the XOR of the current subset). We don't need the list itself, because XOR is all we need to know.</li>
+<li><b>Save at every node:</b> each call corresponds to exactly one subset (the path that led here), so we add <code>cur_xor</code> to <code>total</code> on entry, with no stopping condition. The empty path is the first node.</li>
+<li><b>Loop from <code>start</code>, recurse with <code>i + 1</code>:</b> same as Subsets — each subset appears once and elements are not reused.</li>
+<li><b>No pruning:</b> every subset contributes, so every branch matters.</li></ul>
+<div class="callout ok"><b>Bonus (not needed here):</b> there is a closed form — the answer equals (OR of all elements) × 2<sup>n−1</sup>. We use backtracking to practise the template.</div></section>
+
+<section class="panel"><h2>3. The code, run step by step</h2>
+<p class="muted">Language: Python. The trace below is produced by running this exact algorithm, not a hand-made animation.</p>
+<div class="controls"><label>Version <select id="ver"><option value="1">v1 — XOR kept while walking</option><option value="2">v2 — find subsets, then XOR</option></select></label><label>nums = <input id="nums" value="1,3" size="22"></label><button class="run" id="go">Load</button><span class="muted">e.g. 5,1,6 → 28</span></div><div class="err" id="err"></div>
+<div class="legend"><b>Framework tags on each line:</b>
+<span class="rb r-prune">prune</span><span class="rb r-save">save</span><span class="rb r-loop">loop</span><span class="rb r-choose">choose</span><span class="rb r-explore">explore</span><span class="rb r-undo">undo</span>
+<span class="muted">— the same six slots in every problem. <a href="../framework/index.html">See them side by side →</a></span></div>
+<div class="controls">
+<button class="sec" id="reset">⏮ Reset</button><button class="sec" id="prev">◀ Prev</button><button class="run" id="next">Next ▶</button>
+<button class="sec" id="play">▶ Auto-play</button><button class="sec" id="end">⏭ Run to end</button>
+<label class="muted">speed <select id="speed"><option value="1200">slow</option><option value="600" selected>medium</option><option value="150">fast</option></select></label>
+<span class="ctr" id="ctr"></span></div>
+<div class="vgrid">
+<div><pre class="vcode" id="code"></pre></div>
+<div><div class="vmsg" id="msg"></div><div id="state"></div>
+<div class="vrow"><div><b>Call stack (top first)</b><div id="stack"></div></div>
+<div><b>Saved so far (<span id="rc">0</span>)</b><div id="results"></div></div></div></div></div>
+<p class="muted">Tip: use the ← / → keys to step. The highlighted line is the line about to run; the message explains why.</p>
+<h3>What each tagged line does here (v1)</h3><table><tr><th>Tag</th><th>Line</th><th>What it does here</th></tr><tr><td><span class="rb r-save">save</span></td><td><code>total += cur_xor</code></td><td>Runs on <b>every</b> call: every path is one subset, so add its XOR.</td></tr><tr><td><span class="rb r-loop">loop</span></td><td><code>for i in range(start, len(nums))</code></td><td>Candidates = later elements.</td></tr><tr><td><span class="rb r-choose">choose</span> <span class="rb r-explore">explore</span></td><td><code>backtrack(i + 1, cur_xor ^ nums[i])</code></td><td>Adding <code>nums[i]</code> (the XOR) and recursing in one call.</td></tr><tr><td><span class="rb r-undo">undo</span></td><td>(comment line)</td><td>Nothing to undo — <code>cur_xor</code> is a number passed by value.</td></tr><tr><td><span class="rb r-prune">prune</span></td><td>—</td><td>None in this problem.</td></tr></table>
+</section>
+<section class="panel"><h2>3b. Two ways to solve it — v1 vs v2</h2>
+<p>Use the <b>Version</b> switch above to run either one. Both give the same answer.</p>
+<div class="two"><div class="com"><h3>v1 — compute while walking</h3><pre><code>def backtrack(start, cur_xor):
+    total += cur_xor
+    for i in range(start, len(nums)):
+        backtrack(i + 1, cur_xor ^ nums[i])</code></pre><p>State is <b>one number</b>. The XOR is updated by one operation each time a number is added.</p></div>
+<div class="dif"><h3>v2 — find the subsets, then XOR</h3><pre><code>def backtrack(start):            # phase 1
+    subsets.append(path.copy())
+    for i in range(start, len(nums)):
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+# phase 2
+for subset in subsets:
+    x = 0
+    for v in subset: x ^= v
+    total += x</code></pre><p>Phase 1 is <b>exactly the Subsets (78) code</b>. Phase 2 is an ordinary loop.</p></div></div>
+{table(['','v1 — running XOR','v2 — subsets first'],[
+['<b>State while walking</b>','<code>cur_xor</code> (a number)','<code>path</code> (a list)'],
+['<span class="rb r-save">save</span>','<code>total += cur_xor</code>','<code>subsets.append(path.copy())</code>'],
+['<b>choose / undo</b>','folded into the call (by value)','explicit <code>append</code> / <code>pop</code>'],
+['<b>When the XOR is computed</b>','incrementally, 1 operation per subset','afterwards, from scratch: up to n operations per subset'],
+['<b>Time</b>','O(2<sup>n</sup>)','O(n · 2<sup>n</sup>)'],
+['<b>Extra memory</b>','O(n) (recursion only)','O(n · 2<sup>n</sup>) — all subsets stored'],
+['<b>Best for</b>','efficiency; you only need the number','clarity; you also want to see or reuse the subsets']])}
+<div class="callout ok"><b>Remove the XOR from v2 and phase 1 is Subsets (78) word for word.</b> v1 is the same walk with the list swapped for one number. All three produce the same recursion tree.</div></section>
+
+<section class="panel"><h2>4. Common vs different — this problem against the other three</h2>
+<p><p>This is the <b>Subsets template with the path list swapped for one number</b>. Save-at-every-node and the <code>start → i+1</code> loop are identical to Subsets; what changed is <i>what the state is</i> (a XOR, not a list) and <i>what saving means</i> (add to a total, not append a copy).</p></p><div class="two"><div class="com"><h3><span class="sw" style="background:#4f9dff"></span>Common to all four</h3><ul>
+<li>The <b>loop</b> <code>for i in range(start, …)</code> — candidates come from <code>start</code> onward.</li>
+<li>Recurse with <b><code>i + 1</code></b> — each item used once, no repeated orders.</li>
+<li><b>Choose → explore → undo</b> always happen (separate lines for a list, folded into the call for numbers).</li>
+<li>Same recursion-tree shape: a node = one partial selection.</li></ul></div>
+<div class="dif"><h3><span class="sw" style="background:#ff5d6c"></span>Different between them</h3><ul>
+<li><b>When to save:</b> every node, at size k, or at <code>remaining == 0</code>.</li>
+<li><b>What the state is:</b> a list, or one/few numbers.</li>
+<li><b>What save does:</b> append a copy, add to a total, or format a string.</li>
+<li><b>Pruning:</b> none, a validity check, or a tighter loop bound.</li></ul></div></div>
+<p class="muted">In the code above, the <span class="sw" style="background:#4f9dff"></span><b>blue bar</b> marks lines that are the same in all four problems and the <span class="sw" style="background:#ff5d6c"></span><b>red bar</b> marks lines that change.</p>
+<table class="cmp"><tr><th class="">Slot</th><th class="">401 Binary Watch</th><th class="me">1863 Subset XOR ◀ this page</th><th class="">77 Combinations</th><th class="">78 Subsets</th></tr><tr><td class=""><b>Question each step</b></td><td class="">Which LED next?</td><td class="me">Which number to add?</td><td class="">Which number fills the next slot?</td><td class="">Which element to add?</td></tr><tr><td class=""><b>Candidates (loop)</b></td><td class="">LEDs <code>start..9</code></td><td class="me">indexes <code>start..n-1</code></td><td class="">numbers <code>start..n-need+1</code></td><td class="">indexes <code>start..n-1</code></td></tr><tr><td class=""><b>State</b></td><td class=""><code>remaining, hour, minute</code></td><td class="me"><code>cur_xor</code> (one number)</td><td class=""><code>path</code> (shared list)</td><td class=""><code>path</code> (shared list)</td></tr><tr><td class=""><span class="rb r-save">save</span> <b>when</b></td><td class=""><code>remaining == 0</code> (leaf)</td><td class="me"><b>every</b> call</td><td class=""><code>len(path) == k</code> (leaf)</td><td class=""><b>every</b> call</td></tr><tr><td class=""><span class="rb r-save">save</span> <b>what</b></td><td class="">string <code>"h:mm"</code></td><td class="me">adds to <code>total</code></td><td class=""><code>path.copy()</code></td><td class=""><code>path.copy()</code></td></tr><tr><td class=""><span class="rb r-prune">prune</span></td><td class=""><code>hour&gt;11 or minute&gt;59</code></td><td class="me">none</td><td class="">loop bound <code>n-need+1</code></td><td class="">none</td></tr><tr><td class=""><span class="rb r-explore">explore</span> <b>recurse with</b></td><td class=""><code>i + 1</code></td><td class="me"><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td></tr><tr><td class=""><span class="rb r-undo">undo</span></td><td class="">implicit (by value)</td><td class="me">implicit (by value)</td><td class=""><code>path.pop()</code></td><td class=""><code>path.pop()</code></td></tr><tr><td class=""><b>Returns</b></td><td class="">list of strings</td><td class="me">one integer</td><td class="">lists of size k</td><td class="">lists of all sizes</td></tr></table>
+<p><a href="../framework/index.html">Open the full framework page (side-by-side code compare) →</a></p></section>
+
+<section class="panel"><h2>5. Cost</h2><p><b>Time:</b> O(2<sup>n</sup>) — one call per subset. <b>Space:</b> O(n) recursion depth; no subsets are stored.</p></section>
+</main>
+<script src="script.js"></script></body></html>
