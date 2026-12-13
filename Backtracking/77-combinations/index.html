@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>77 · Combinations — Backtracking</title><link rel="stylesheet" href="style.css"></head>
+<body class="acc-77">
+<header><nav class="top"><a href="../framework/index.html">★ Framework</a><a href="../401-binary-watch/index.html">401 Binary Watch</a><a href="../1863-subset-xor/index.html">1863 Subset XOR Totals</a><a href="../77-combinations/index.html" class=here>77 Combinations</a><a href="../78-subsets/index.html">78 Subsets</a></nav><h1>77 · Combinations</h1><p>Choose exactly k numbers from 1..n · <a style="color:#9fc0ff" href="https://leetcode.com/problems/combinations/" target="_blank" rel="noopener">LeetCode ↗</a></p></header>
+<main>
+<section class="panel"><h2>1. The problem, in detail</h2>
+<p>You are given two integers <code>n</code> and <code>k</code>. Return <b>all possible combinations of exactly <code>k</code> numbers</b> chosen from the range <code>[1, n]</code>.</p>
+<p>A <b>combination</b> is a selection where <b>order doesn't matter</b>: <code>[1,2]</code> and <code>[2,1]</code> are the <i>same</i> combination and should appear once. Each number may be used at most once in a combination.</p>
+<h3>Input</h3><p>Two integers: <code>n</code> (the numbers are 1, 2, …, n) and <code>k</code> (how many to pick).</p>
+<h3>Output</h3><p>A list of lists; each inner list has exactly <code>k</code> numbers. The lists can be returned in <b>any order</b>.</p>
+<h3>Constraints</h3><ul><li><code>1 &lt;= n &lt;= 20</code></li><li><code>1 &lt;= k &lt;= n</code></li></ul>
+<h3>Examples (from the problem)</h3><table><tr><th>Input</th><th>Output</th></tr><tr><td><code>n = 4, k = 2</code></td><td><code>[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]</code></td></tr><tr><td><code>n = 1, k = 1</code></td><td><code>[[1]]</code></td></tr></table>
+<h3>Nothing assumed — what the statement does and doesn't say</h3><ul>
+<li><b>Exactly k</b>, not "up to k" — so <code>[]</code> and <code>[1]</code> are not answers when k = 2.</li>
+<li><b>No repeats inside a combination</b> (<code>[2,2]</code> is invalid) — the numbers are 1..n, each available once.</li>
+<li><b>Order inside a combination doesn't matter</b>, and the problem allows the outer order to be anything. Listing each combination in increasing order is our choice, not a requirement.</li>
+<li>The count of answers is <b>C(n, k)</b>; e.g. n=4,k=2 → 6. The biggest case, n=20, k=10, gives 184,756 combinations.</li>
+<li>k ≥ 1 by the constraints, so we never have to return the empty combination.</li></ul>
+</section>
+
+<section class="panel"><h2>2. How to think about it</h2><ul><li><b>The choice:</b> which number goes into the next slot?</li>
+<li><b>The state:</b> <code>path</code> (numbers picked so far). <code>start</code> is the smallest number we're still allowed to pick.</li>
+<li><b>Save when</b> <code>len(path) == k</code> — and then stop: nothing more may be added.</li>
+<li><b>Why <code>start → i + 1</code>:</b> forcing numbers to be picked in increasing order means [1,2] is built but [2,1] never is.</li>
+<li><b>Pruning (the new idea):</b> if we still need <code>need</code> numbers, then the loop's last useful value is <code>n − need + 1</code>. Beyond that there are not enough larger numbers left to fill the slots, so those branches could never reach size k.</li>
+<li><b>Undo:</b> <code>path</code> is a <i>shared list</i>, so we must <code>pop()</code> after exploring, and save a <code>copy()</code> of it.</li></ul></section>
+
+<section class="panel"><h2>3. The code, run step by step</h2>
+<p class="muted">Language: Python. The trace below is produced by running this exact algorithm, not a hand-made animation.</p>
+<div class="controls"><label>n = <input id="n" type="number" min="1" max="7" value="4" style="width:70px"></label><label>k = <input id="k" type="number" min="1" max="7" value="2" style="width:70px"></label><button class="run" id="go">Load</button></div><div class="err" id="err"></div>
+<div class="legend"><b>Framework tags on each line:</b>
+<span class="rb r-prune">prune</span><span class="rb r-save">save</span><span class="rb r-loop">loop</span><span class="rb r-choose">choose</span><span class="rb r-explore">explore</span><span class="rb r-undo">undo</span>
+<span class="muted">— the same six slots in every problem. <a href="../framework/index.html">See them side by side →</a></span></div>
+<div class="controls">
+<button class="sec" id="reset">⏮ Reset</button><button class="sec" id="prev">◀ Prev</button><button class="run" id="next">Next ▶</button>
+<button class="sec" id="play">▶ Auto-play</button><button class="sec" id="end">⏭ Run to end</button>
+<label class="muted">speed <select id="speed"><option value="1200">slow</option><option value="600" selected>medium</option><option value="150">fast</option></select></label>
+<span class="ctr" id="ctr"></span></div>
+<div class="vgrid">
+<div><pre class="vcode" id="code"></pre></div>
+<div><div class="vmsg" id="msg"></div><div id="state"></div>
+<div class="vrow"><div><b>Call stack (top first)</b><div id="stack"></div></div>
+<div><b>Saved so far (<span id="rc">0</span>)</b><div id="results"></div></div></div></div></div>
+<p class="muted">Tip: use the ← / → keys to step. The highlighted line is the line about to run; the message explains why.</p>
+<h3>What each tagged line does here</h3><table><tr><th>Tag</th><th>Line</th><th>What it does here</th></tr><tr><td><span class="rb r-save">save</span></td><td><code>if len(path) == k: result.append(path.copy())</code></td><td>A complete combination → save a <b>copy</b> and return.</td></tr><tr><td><span class="rb r-prune">prune</span> <span class="rb r-loop">loop</span></td><td><code>for i in range(start, n - need + 2)</code></td><td>Loops from <code>start</code>, but stops early when too few numbers remain.</td></tr><tr><td><span class="rb r-choose">choose</span></td><td><code>path.append(i)</code></td><td>Put i in the next slot.</td></tr><tr><td><span class="rb r-explore">explore</span></td><td><code>backtrack(i + 1)</code></td><td>Fill the remaining slots with larger numbers.</td></tr><tr><td><span class="rb r-undo">undo</span></td><td><code>path.pop()</code></td><td>Remove i so the next iteration starts from the same path.</td></tr></table>
+</section>
+
+
+<section class="panel"><h2>4. Common vs different — this problem against the other three</h2>
+<p><p>This is the first problem where <b>choose / explore / undo are three separate lines</b> because the state (<code>path</code>) is a shared list. Compared with Subsets: save happens <i>only</i> at length k, and the loop's upper bound is shrunk by pruning.</p></p><div class="two"><div class="com"><h3><span class="sw" style="background:#4f9dff"></span>Common to all four</h3><ul>
+<li>The <b>loop</b> <code>for i in range(start, …)</code> — candidates come from <code>start</code> onward.</li>
+<li>Recurse with <b><code>i + 1</code></b> — each item used once, no repeated orders.</li>
+<li><b>Choose → explore → undo</b> always happen (separate lines for a list, folded into the call for numbers).</li>
+<li>Same recursion-tree shape: a node = one partial selection.</li></ul></div>
+<div class="dif"><h3><span class="sw" style="background:#ff5d6c"></span>Different between them</h3><ul>
+<li><b>When to save:</b> every node, at size k, or at <code>remaining == 0</code>.</li>
+<li><b>What the state is:</b> a list, or one/few numbers.</li>
+<li><b>What save does:</b> append a copy, add to a total, or format a string.</li>
+<li><b>Pruning:</b> none, a validity check, or a tighter loop bound.</li></ul></div></div>
+<p class="muted">In the code above, the <span class="sw" style="background:#4f9dff"></span><b>blue bar</b> marks lines that are the same in all four problems and the <span class="sw" style="background:#ff5d6c"></span><b>red bar</b> marks lines that change.</p>
+<table class="cmp"><tr><th class="">Slot</th><th class="">401 Binary Watch</th><th class="">1863 Subset XOR</th><th class="me">77 Combinations ◀ this page</th><th class="">78 Subsets</th></tr><tr><td class=""><b>Question each step</b></td><td class="">Which LED next?</td><td class="">Which number to add?</td><td class="me">Which number fills the next slot?</td><td class="">Which element to add?</td></tr><tr><td class=""><b>Candidates (loop)</b></td><td class="">LEDs <code>start..9</code></td><td class="">indexes <code>start..n-1</code></td><td class="me">numbers <code>start..n-need+1</code></td><td class="">indexes <code>start..n-1</code></td></tr><tr><td class=""><b>State</b></td><td class=""><code>remaining, hour, minute</code></td><td class=""><code>cur_xor</code> (one number)</td><td class="me"><code>path</code> (shared list)</td><td class=""><code>path</code> (shared list)</td></tr><tr><td class=""><span class="rb r-save">save</span> <b>when</b></td><td class=""><code>remaining == 0</code> (leaf)</td><td class=""><b>every</b> call</td><td class="me"><code>len(path) == k</code> (leaf)</td><td class=""><b>every</b> call</td></tr><tr><td class=""><span class="rb r-save">save</span> <b>what</b></td><td class="">string <code>"h:mm"</code></td><td class="">adds to <code>total</code></td><td class="me"><code>path.copy()</code></td><td class=""><code>path.copy()</code></td></tr><tr><td class=""><span class="rb r-prune">prune</span></td><td class=""><code>hour&gt;11 or minute&gt;59</code></td><td class="">none</td><td class="me">loop bound <code>n-need+1</code></td><td class="">none</td></tr><tr><td class=""><span class="rb r-explore">explore</span> <b>recurse with</b></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class="me"><code>i + 1</code></td><td class=""><code>i + 1</code></td></tr><tr><td class=""><span class="rb r-undo">undo</span></td><td class="">implicit (by value)</td><td class="">implicit (by value)</td><td class="me"><code>path.pop()</code></td><td class=""><code>path.pop()</code></td></tr><tr><td class=""><b>Returns</b></td><td class="">list of strings</td><td class="">one integer</td><td class="me">lists of size k</td><td class="">lists of all sizes</td></tr></table>
+<p><a href="../framework/index.html">Open the full framework page (side-by-side code compare) →</a></p></section>
+
+<section class="panel"><h2>5. Cost</h2><p><b>Time:</b> O(k · C(n, k)) — C(n,k) answers, each copied in O(k); pruning guarantees no dead-end branches. <b>Space:</b> O(k) recursion depth (excluding the output).</p></section>
+</main>
+<script src="script.js"></script></body></html>
