@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>39 · Combination Sum — Backtracking</title><link rel="stylesheet" href="style.css"></head>
+<body class="acc-39">
+<header><nav class="top"><a href="../framework/index.html">★ Framework</a><a href="../401-binary-watch/index.html">401 Binary Watch</a><a href="../1863-subset-xor/index.html">1863 Subset XOR Totals</a><a href="../77-combinations/index.html">77 Combinations</a><a href="../78-subsets/index.html">78 Subsets</a><a href="../39-combination-sum/index.html" class=here>39 Combination Sum</a></nav><h1>39 · Combination Sum</h1><p>Reach a target sum, reusing numbers as often as you like · <a style="color:#9fc0ff" href="https://leetcode.com/problems/combination-sum/" target="_blank" rel="noopener">LeetCode ↗</a></p></header>
+<main>
+<section class="panel"><h2>1. The problem, in detail</h2>
+<p>You are given an array of <b>distinct</b> integers <code>candidates</code> and an integer <code>target</code>. Return <b>all unique combinations</b> of <code>candidates</code> whose numbers add up to <code>target</code>. The combinations can be returned in <b>any order</b>.</p>
+<p>The <b>same number may be used an unlimited number of times</b>. Two combinations are different only if the <b>frequency of at least one number</b> is different, so <code>[2,3]</code> and <code>[3,2]</code> are the <i>same</i> combination and should appear once.</p>
+<h3>Input</h3><p>An array <code>candidates</code> of distinct integers, and an integer <code>target</code>.</p>
+<h3>Output</h3><p>A list of lists; each inner list is one combination whose numbers sum to exactly <code>target</code>. If nothing works, return an empty list <code>[]</code>.</p>
+<h3>Constraints</h3><ul><li><code>1 &lt;= candidates.length &lt;= 30</code></li><li><code>2 &lt;= candidates[i] &lt;= 40</code></li><li>All elements of <code>candidates</code> are distinct.</li><li><code>1 &lt;= target &lt;= 40</code></li><li>The tests are generated so that fewer than <b>150</b> unique combinations add up to <code>target</code>.</li></ul>
+<h3>Examples (from the problem)</h3><table><tr><th>Input</th><th>Output</th><th>Why</th></tr>
+<tr><td><code>candidates = [2,3,6,7], target = 7</code></td><td><code>[[2,2,3],[7]]</code></td><td>2+2+3 = 7 (2 is used twice) and 7 = 7. These are the only two.</td></tr>
+<tr><td><code>candidates = [2,3,5], target = 8</code></td><td><code>[[2,2,2,2],[2,3,3],[3,5]]</code></td><td>Each list sums to 8.</td></tr>
+<tr><td><code>candidates = [2], target = 1</code></td><td><code>[]</code></td><td>2 is already bigger than 1, so nothing fits.</td></tr></table>
+<h3>Nothing assumed — what the statement does and doesn't say</h3><ul>
+<li><b>Reuse is allowed.</b> This is the big difference from Combinations (77): a number can appear many times, so <code>[2,2,3]</code> is valid.</li>
+<li><b>Order doesn't matter.</b> <code>[2,2,3]</code>, <code>[2,3,2]</code> and <code>[3,2,2]</code> are one combination. Listing numbers in increasing order is our choice to avoid duplicates, not a requirement.</li>
+<li><b>Exact sum.</b> The total must equal <code>target</code>, not "at most" target.</li>
+<li><b>Every candidate is at least 2</b> (no 0, no negatives). So each pick strictly shrinks the remaining sum and the recursion must end. With a 0 or a negative number it could loop forever.</li>
+<li><b>An empty answer is valid</b> (Example 3). Also <code>target ≥ 1</code>, so we never need to return the empty combination.</li>
+<li>The candidates are <b>distinct</b>, so we never need to skip duplicate values. That comes later, in Combination Sum II.</li>
+<li>The "fewer than 150 answers" promise only tells us the output is small. It does not make the search itself small, so pruning still matters.</li></ul>
+</section>
+
+<section class="panel"><h2>2. How to think about it</h2><ul><li><b>The choice:</b> which candidate do we add next?</li>
+<li><b>The state:</b> <code>path</code> (numbers picked so far), <code>remaining</code> (target minus the sum of <code>path</code>), and <code>start</code> (the smallest index we are still allowed to pick).</li>
+<li><b>Save when</b> <code>remaining == 0</code> — the path adds up exactly, so save a copy and stop.</li>
+<li><b>Why <code>start → i</code> (not <code>i + 1</code>):</b> in Combinations we used each number once, so we moved on to <code>i + 1</code>. Here the same number may be used again, so we stay at <code>i</code>. We still never go back to a smaller index, so <code>[2,3]</code> is built but <code>[3,2]</code> never is.</li>
+<li><b>Pruning (sort + break):</b> sort the candidates first. If <code>candidates[i] &gt; remaining</code>, then every later candidate is at least as big, so none can fit. We <code>break</code> (not <code>continue</code>) and skip the rest of the loop. This also means <code>remaining</code> never goes negative.</li>
+<li><b>Why it ends:</b> every candidate is ≥ 2, so each recursive call has a smaller <code>remaining</code>. The depth is at most <code>target / smallest candidate</code>.</li>
+<li><b>Undo:</b> <code>path</code> is a <i>shared list</i>, so we must <code>pop()</code> after exploring, and save a <code>copy()</code> of it.</li></ul></section>
+
+<section class="panel"><h2>3. The code, run step by step</h2>
+<p class="muted">Language: Python. The trace below is produced by running this exact algorithm, not a hand-made animation.</p>
+<div class="controls"><label>candidates = <input id="cands" type="text" value="2,3,6,7" style="width:150px"></label><label>target = <input id="target" type="number" min="1" max="20" value="7" style="width:70px"></label><button class="run" id="go">Load</button></div><div class="err" id="err"></div>
+<div class="legend"><b>Framework tags on each line:</b>
+<span class="rb r-prune">prune</span><span class="rb r-save">save</span><span class="rb r-loop">loop</span><span class="rb r-choose">choose</span><span class="rb r-explore">explore</span><span class="rb r-undo">undo</span>
+<span class="muted">— the same six slots in every problem. <a href="../framework/index.html">See them side by side →</a></span></div>
+<div class="controls">
+<button class="sec" id="reset">⏮ Reset</button><button class="sec" id="prev">◀ Prev</button><button class="run" id="next">Next ▶</button>
+<button class="sec" id="play">▶ Auto-play</button><button class="sec" id="end">⏭ Run to end</button>
+<label class="muted">speed <select id="speed"><option value="1200">slow</option><option value="600" selected>medium</option><option value="150">fast</option></select></label>
+<span class="ctr" id="ctr"></span></div>
+<div class="vgrid">
+<div><pre class="vcode" id="code"></pre></div>
+<div><div class="vmsg" id="msg"></div><div id="state"></div>
+<div class="vrow"><div><b>Call stack (top first)</b><div id="stack"></div></div>
+<div><b>Saved so far (<span id="rc">0</span>)</b><div id="results"></div></div></div></div></div>
+<p class="muted">Tip: use the ← / → keys to step. The highlighted line is the line about to run; the message explains why. Try <code>2,3,5</code> with target 8 (Example 2), or <code>2</code> with target 1 (Example 3: no answer).</p>
+<h3>What each tagged line does here</h3><table><tr><th>Tag</th><th>Line</th><th>What it does here</th></tr>
+<tr><td><span class="rb r-prune">prune</span></td><td><code>candidates.sort()</code></td><td>Puts candidates in increasing order so that "too big" also means "everything after is too big".</td></tr>
+<tr><td><span class="rb r-save">save</span></td><td><code>if remaining == 0: result.append(path.copy())</code></td><td>The path sums exactly to target → save a <b>copy</b> and return.</td></tr>
+<tr><td><span class="rb r-loop">loop</span></td><td><code>for i in range(start, len(candidates))</code></td><td>Tries each candidate from index <code>start</code> onward.</td></tr>
+<tr><td><span class="rb r-prune">prune</span></td><td><code>if candidates[i] &gt; remaining: break</code></td><td>This candidate does not fit, and neither does any later one → stop the loop.</td></tr>
+<tr><td><span class="rb r-choose">choose</span></td><td><code>path.append(candidates[i])</code></td><td>Add this candidate to the path.</td></tr>
+<tr><td><span class="rb r-explore">explore</span></td><td><code>backtrack(i, remaining - candidates[i])</code></td><td>Keep building with a smaller remaining sum. Passing <code>i</code> lets the same number repeat.</td></tr>
+<tr><td><span class="rb r-undo">undo</span></td><td><code>path.pop()</code></td><td>Remove it so the next iteration starts from the same path.</td></tr></table>
+</section>
+
+
+<section class="panel"><h2>4. Visualization for humans</h2>
+<p>Forget the code for a moment. This is what you would do with a pencil and paper, and the steps below follow exactly the same moves.</p>
+<h3>The flow, in plain words</h3>
+<div class="flow">
+<div class="fstep"><span class="fnum">1</span><div><b>Select an item.</b> Start with the smallest. If you just added an item and you are still short, select the <b>same item again</b>.</div></div>
+<div class="fstep"><span class="fnum">2</span><div><b>Add it to the sum.</b> Write down the new total.</div></div>
+<div class="fstep"><span class="fnum">3</span><div><b>Compare the total with the target.</b> Three things can happen:</div></div></div>
+<div class="outs">
+<div class="out more"><b>Sum is smaller → not there yet</b><br>Go back to step 1 and <b>repeat with the same item</b>.</div>
+<div class="out ok"><b>Sum equals the target ✓</b><br>Write this combination down. Then pop the last item and keep looking.</div>
+<div class="out bad"><b>Sum is greater ✗</b><br><b>Remove (pop)</b> the item you just added and <b>move to the next item</b>. Then repeat from step 1.</div>
+<div class="out none"><b>Candidate &gt; remaining, or no next item 🚫</b><br><b>No ways</b> from here. Pop the previous item as well and move <i>its</i> next item.</div></div>
+<div class="callout"><b>Worked example</b> (candidates 2, 3, 6, 7, target 7): take 2 → 2 (short) → 2+2 (short) → 2+2+2 = 6 (short). Take 2 again = 8 ✗ greater, pop. Next item 3: 9 ✗, pop. 6: 12 ✗, pop. 7: 13 ✗, pop. No next item, so <b>no ways</b> from [2,2,2]. Pop back to [2,2] and move to 3: 2+2+3 = 7 ✓ saved.<br><span class="muted">The code does a small shortcut: it <b>peeks</b> first (<code>candidates[i] &gt; remaining</code>) instead of adding and then popping. The result is the same, but the overshoot is never written into the path.</span></div>
+<h3>Watch it happen</h3>
+<p class="muted">These buttons drive the same stepper as section 3, so the code highlight and this view always move together.</p>
+<div class="controls"><button class="sec" id="h-reset">⏮ Reset</button><button class="sec" id="h-prev">◀ Prev</button><button class="run" id="h-next">Next ▶</button><button class="sec" id="h-play">▶ Auto-play</button><span class="ctr" id="hctr"></span></div>
+<div class="vmsg hmsg" id="hmsg"></div>
+<div id="meter"></div>
+<h3>The recursion tree grows as you step</h3>
+<div class="legend"><b>Reading the tree:</b>
+<span class="tkey" style="background:#fff;border-color:var(--a1)">+2 = item just added</span>
+<span class="tkey" style="background:#c9f2df;border-color:#147d55">✓ sum = target</span>
+<span class="tkey" style="background:#fdeceb;border-color:#d4442e">🚫 no ways from here</span>
+<span class="tkey" style="background:#eef1f6;border-color:#6c7a93;border-style:dashed">✗ too big, cut</span>
+<span class="tkey" style="background:#fff1cc;border-color:#ff7a18">current spot</span>
+<span class="muted">Σ = running sum · left = target − Σ · orange line = path you are on now</span></div>
+<div class="treewrap" id="treewrap"><div id="tree"></div></div>
+<h3>Your words ↔ the code</h3>
+<table><tr><th>What a human does</th><th>Code line</th></tr>
+<tr><td><b>Select the same item again</b></td><td><code>backtrack(i, …)</code> passes <code>i</code>, so the loop starts at the same item</td></tr>
+<tr><td><b>Add it to the sum</b></td><td><code>path.append(candidates[i])</code> and <code>remaining - candidates[i]</code></td></tr>
+<tr><td><b>Sum is greater → remove (pop)</b></td><td><code>if candidates[i] &gt; remaining</code> catches it before adding; a normal finished try is removed by <code>path.pop()</code></td></tr>
+<tr><td><b>Move to the next item</b></td><td>the <code>for i in range(start, …)</code> loop goes to <code>i + 1</code></td></tr>
+<tr><td><b>Repeat the same steps</b></td><td>the recursive call runs the same function again</td></tr>
+<tr><td><b>Candidate &gt; remaining → no ways</b></td><td><code>break</code>, then the call ends with nothing saved and returns to its caller</td></tr>
+<tr><td><b>Sum equals target</b></td><td><code>if remaining == 0: result.append(path.copy())</code></td></tr></table>
+</section>
+
+<section class="panel"><h2>5. Common vs different — this problem against the other four</h2>
+<p>This is the first problem where <b>a number can be reused</b>: <b>explore</b> passes <code>i</code> instead of <code>i + 1</code>. It is also the first where the state carries a <b>number that counts down</b> (<code>remaining</code>) beside the shared <code>path</code> list, and the first that prunes with a <b>sorted <code>break</code></b>.</p><div class="two"><div class="com"><h3><span class="sw" style="background:#4f9dff"></span>Common to all five</h3><ul>
+<li>The <b>loop</b> <code>for i in range(start, …)</code> — candidates come from <code>start</code> onward, never from before it.</li>
+<li><b>Choose → explore → undo</b> always happen (separate lines for a list, folded into the call for numbers).</li>
+<li>The <code>start</code> guard: going forward only means each combination is built in one order, so there are no reordered duplicates.</li>
+<li>Same recursion-tree shape: a node = one partial selection.</li></ul></div>
+<div class="dif"><h3><span class="sw" style="background:#ff5d6c"></span>Different between them</h3><ul>
+<li><b>When to save:</b> every node, at size k, or when a count reaches zero (<code>remaining == 0</code>).</li>
+<li><b>What the state is:</b> a list, one or a few numbers, or a list plus a number.</li>
+<li><b>What save does:</b> append a copy, add to a total, or format a string.</li>
+<li><b>Pruning:</b> none, a validity check, a tighter loop bound, or a sorted <code>break</code>.</li>
+<li><b>What explore passes down:</b> <code>i + 1</code> (use once) or <code>i</code> (reuse allowed).</li></ul></div></div>
+<p class="muted">In the code above, the <span class="sw" style="background:#4f9dff"></span><b>blue bar</b> marks lines that are the same in all five problems and the <span class="sw" style="background:#ff5d6c"></span><b>red bar</b> marks lines that change.</p>
+<table class="cmp"><tr><th class="">Slot</th><th class="">401 Binary Watch</th><th class="">1863 Subset XOR</th><th class="">77 Combinations</th><th class="">78 Subsets</th><th class="me">39 Combination Sum ◀ this page</th></tr>
+<tr><td class=""><b>Question each step</b></td><td class="">Which LED next?</td><td class="">Which number to add?</td><td class="">Which number fills the next slot?</td><td class="">Which element to add?</td><td class="me">Which candidate to add next (it may repeat)?</td></tr>
+<tr><td class=""><b>Candidates (loop)</b></td><td class="">LEDs <code>start..9</code></td><td class="">indexes <code>start..n-1</code></td><td class="">numbers <code>start..n-need+1</code></td><td class="">indexes <code>start..n-1</code></td><td class="me">indexes <code>start..len-1</code>, stopping at the first one that is too big</td></tr>
+<tr><td class=""><b>State</b></td><td class=""><code>remaining, hour, minute</code></td><td class=""><code>cur_xor</code> (one number)</td><td class=""><code>path</code> (shared list)</td><td class=""><code>path</code> (shared list)</td><td class="me"><code>path</code> (shared list) + <code>remaining</code> (number)</td></tr>
+<tr><td class=""><span class="rb r-save">save</span> <b>when</b></td><td class=""><code>remaining == 0</code> (leaf)</td><td class=""><b>every</b> call</td><td class=""><code>len(path) == k</code> (leaf)</td><td class=""><b>every</b> call</td><td class="me"><code>remaining == 0</code> (leaf)</td></tr>
+<tr><td class=""><span class="rb r-save">save</span> <b>what</b></td><td class="">string <code>"h:mm"</code></td><td class="">adds to <code>total</code></td><td class=""><code>path.copy()</code></td><td class=""><code>path.copy()</code></td><td class="me"><code>path.copy()</code></td></tr>
+<tr><td class=""><span class="rb r-prune">prune</span></td><td class=""><code>hour&gt;11 or minute&gt;59</code></td><td class="">none</td><td class="">loop bound <code>n-need+1</code></td><td class="">none</td><td class="me">sort, then <code>candidates[i] &gt; remaining</code> → <code>break</code></td></tr>
+<tr><td class=""><span class="rb r-explore">explore</span> <b>recurse with</b></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class=""><code>i + 1</code></td><td class="me"><b><code>i</code></b> (same number allowed again)</td></tr>
+<tr><td class=""><span class="rb r-undo">undo</span></td><td class="">implicit (by value)</td><td class="">implicit (by value)</td><td class=""><code>path.pop()</code></td><td class=""><code>path.pop()</code></td><td class="me"><code>path.pop()</code></td></tr>
+<tr><td class=""><b>Returns</b></td><td class="">list of strings</td><td class="">one integer</td><td class="">lists of size k</td><td class="">lists of all sizes</td><td class="me">lists that sum to target</td></tr></table>
+<p><a href="../framework/index.html">Open the full framework page (side-by-side code compare) →</a></p></section>
+
+<section class="panel"><h2>6. Cost</h2><p><b>Time:</b> loosely O(N<sup>T/M</sup>) in the worst case, where N = number of candidates, T = target, M = smallest candidate, because the path can be as deep as T/M and each level can branch up to N ways. Sorting plus the <code>break</code> cuts most of that in practice, and each saved answer costs an extra O(T/M) to copy. <b>Space:</b> O(T/M) recursion depth (excluding the output).</p></section>
+</main>
+<script src="script.js"></script></body></html>
