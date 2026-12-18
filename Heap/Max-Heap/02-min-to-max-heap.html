@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · Min → Max</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Max Heap</p><h1>⛰️ Min → Max</h1></header>
+<main>
+<section class="pane">
+<h2>Convert Min Heap to Max Heap</h2>
+<div class="cards">
+<div class="c"><b>Idea</b>Ignore the old shape. Just run <b>build max heap</b> on the same array.</div>
+<div class="c"><b>Cost</b>O(n)</div></div>
+<div class="viz" data-k="build" data-m="max" data-a="1,3,2,6,4,5,7"></div>
+<pre><span class="k1">def</span> min_to_max(a):
+    n = len(a)
+    <span class="k1">for</span> i <span class="k1">in</span> range(n // 2 - 1, -1, -1):
+        sift_down_max(a, i, n)   <span class="cm"># same as sift_down with &gt;</span></pre>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

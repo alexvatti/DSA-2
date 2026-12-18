@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 1464 Maximum Product of Two Elements</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 1464</p>
+    <h1>⛰️ Maximum Product of Two Elements</h1>
+    <p class="subtitle">LeetCode 1464 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-mp">
+    <h2>1464 · Maximum Product of Two Elements in an Array <span class="badge same">⛰️ Min heap of size 2</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/" target="_blank" rel="noopener">🔗 LeetCode 1464</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Choose two different indices and maximize <code>(nums[i] − 1) × (nums[j] − 1)</code>. The two <strong>largest numbers</strong> give the biggest product, so keep a min heap of size 2.</p>
+    <ol class="steps"><li>Push each number into <code>min_heap</code>.</li><li>If the heap has more than <strong>2</strong> items, pop the smallest.</li><li>After the loop the heap holds the two largest numbers: <code>a, b = min_heap</code>.</li><li>Return <code>(a − 1) × (b − 1)</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+
+class Solution:
+    def maxProduct(self, nums: list[int]) -&gt; int:
+        min_heap = []                       # keeps the 2 largest numbers
+        for num in nums:
+            heapq.heappush(min_heap, num)
+            if len(min_heap) &gt; 2:
+                heapq.heappop(min_heap)     # drop the smallest
+        a, b = min_heap
+        return (a - 1) * (b - 1)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why the two largest numbers?</summary>
+      <div class="inner"><p>The numbers are positive, so subtracting 1 keeps their order: a bigger number gives a bigger <code>(n − 1)</code>, and the product is largest for the two biggest values.</p><p>This is the 215 pattern with <code>k = 2</code>: a min heap of size 2 where the root is the smaller of the two kept.</p><table class="compare"><tr><th>Approach</th><th>Time</th><th>Memory</th></tr><tr><td>Sort, take the last two</td><td>O(n log n)</td><td>O(1)</td></tr><tr><td><strong>Min heap of size 2</strong></td><td><strong>O(n)</strong> (heap is size 2)</td><td><strong>O(1)</strong></td></tr><tr><td>Two variables <code>max1, max2</code></td><td>O(n)</td><td>O(1)</td></tr></table><p>For k = 2 two variables are enough. The heap version is here to practice the pattern you will need for bigger k.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>nums = [3,4,5,2]</code> → Output: <code>12</code></p><p>Choose indices 1 and 2: (4−1) × (5−1) = 3 × 4 = 12.</p><button class="btn primary" data-action="example" data-vis="mp" data-input="3, 4, 5, 2">▶ Try in visualizer</button></div><div class="ex"><h4>Extra (not from your list)</h4><p>Input: <code>nums = [1,5,4,5]</code> → Output: <code>16</code></p><p>Two 5s: (5−1) × (5−1) = 16. Duplicates count separately.</p><button class="btn primary" data-action="example" data-vis="mp" data-input="1, 5, 4, 5">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>nums (at least 2):
+        <input type="text" id="mp-input" value="3, 4, 5, 2" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="mp">Load</button>
+      <button class="btn" data-action="prev" data-vis="mp">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="mp">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="mp">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="mp">⟲ Reset</button>
+    </div>
+    <div class="strip" id="mp-strip"></div>
+    <div class="legend">yellow outline = current number · green = in the heap · orange = kicked out</div>
+    <div class="sec-label">🌳 Tree view (each node shows its first value, the second is under it)</div>
+    <div class="stage tree-stage" id="mp-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap</code>)</div>
+    <div class="stage" id="mp-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="mp-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="mp-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="1464-max-product-two-elements.js"></script>
+</body>
+</html>

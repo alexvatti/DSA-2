@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · Heapify</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Heap Basics</p><h1>⛰️ Heapify</h1></header>
+<main>
+<section class="pane">
+<h2>Heapify (sift down)</h2>
+<div class="cards">
+<div class="c"><b>Use when</b>One node breaks the rule but both its subtrees are already heaps.</div>
+<div class="c"><b>Idea</b>Compare node with its 2 children, swap with the smaller (min-heap), repeat downward.</div>
+<div class="c"><b>Cost</b>O(log n): at most the height of the tree.</div></div>
+<div class="viz" data-k="heapify" data-m="min" data-a="9,3,4,7,5,6"></div>
+<pre><span class="k1">def</span> sift_down(a, i, n):            <span class="cm"># min-heap</span>
+    <span class="k1">while True</span>:
+        l, r, small = 2*i + 1, 2*i + 2, i
+        <span class="k1">if</span> l &lt; n <span class="k1">and</span> a[l] &lt; a[small]: small = l
+        <span class="k1">if</span> r &lt; n <span class="k1">and</span> a[r] &lt; a[small]: small = r
+        <span class="k1">if</span> small == i: <span class="k1">return</span>      <span class="cm"># already in place</span>
+        a[i], a[small] = a[small], a[i]
+        i = small                      <span class="cm"># keep sinking</span></pre>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

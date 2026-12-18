@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · heapq Cheat Sheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Heapq</p><h1>⛰️ heapq Cheat Sheet</h1></header>
+<main>
+<section class="pane">
+<h2>heapq cheat sheet and patterns</h2>
+<div class="cards">
+<div class="c"><b>Spot a heap</b>"k largest / smallest", "top k", "kth", "merge k sorted", "always take the best next".</div>
+<div class="c"><b>Tool</b>In interviews just use <code>heapq</code>: it is a min-heap on a list.</div></div>
+<pre><span class="k1">import</span> heapq
+h = [5, 1, 3]
+heapq.heapify(h)          <span class="cm"># O(n)</span>
+heapq.heappush(h, 0)      <span class="cm"># O(log n)</span>
+heapq.heappop(h)          <span class="cm"># 0, smallest</span>
+h[0]                      <span class="cm"># peek</span>
+heapq.heappush(h, (2, "task"))   <span class="cm"># tuples compare by first item</span></pre>
+<p>Problems with step-by-step visualizations are on the <a href="../index.html#problems">Problems tab</a> of the Heap home page.</p>
+<h3>1046 Last Stone Weight</h3>
+<pre><span class="k1">def</span> lastStoneWeight(stones):
+    h = [-s <span class="k1">for</span> s <span class="k1">in</span> stones]
+    heapq.heapify(h)
+    <span class="k1">while</span> len(h) &gt; 1:
+        a = -heapq.heappop(h)      <span class="cm"># heaviest</span>
+        b = -heapq.heappop(h)      <span class="cm"># second heaviest</span>
+        <span class="k1">if</span> a != b: heapq.heappush(h, -(a - b))
+    <span class="k1">return</span> -h[0] <span class="k1">if</span> h <span class="k1">else</span> 0</pre>
+<h3>215 Kth Largest (keep the k biggest)</h3>
+<pre><span class="k1">def</span> findKthLargest(nums, k):
+    h = []
+    <span class="k1">for</span> x <span class="k1">in</span> nums:
+        heapq.heappush(h, x)
+        <span class="k1">if</span> len(h) &gt; k: heapq.heappop(h)   <span class="cm"># drop smallest</span>
+    <span class="k1">return</span> h[0]                                <span class="cm"># kth largest</span></pre>
+<h3>347 Top K Frequent</h3>
+<pre><span class="k1">from</span> collections <span class="k1">import</span> Counter
+<span class="k1">def</span> topKFrequent(nums, k):
+    h = []
+    <span class="k1">for</span> num, f <span class="k1">in</span> Counter(nums).items():
+        heapq.heappush(h, (f, num))
+        <span class="k1">if</span> len(h) &gt; k: heapq.heappop(h)
+    <span class="k1">return</span> [num <span class="k1">for</span> f, num <span class="k1">in</span> h]</pre>
+<p><b>Memory trick:</b> kth <i>largest</i> → keep a <i>min</i> heap of size k. The root is the weakest of the strong.</p>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

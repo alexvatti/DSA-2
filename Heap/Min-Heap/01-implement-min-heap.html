@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · Min Heap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Min Heap</p><h1>⛰️ Min Heap</h1></header>
+<main>
+<section class="pane">
+<h2>Implement Min Heap</h2>
+<div class="cards">
+<div class="c"><b>Push</b>Put at the end, <b>sift up</b> while smaller than parent.</div>
+<div class="c"><b>Pop</b>Swap root with last, remove last, <b>sift down</b> the new root.</div>
+<div class="c"><b>Peek</b><code>a[0]</code></div></div>
+<div class="viz" data-k="ops" data-m="min" data-a="2,5,3,9,6,8"></div>
+<pre><span class="k1">class</span> MinHeap:
+    <span class="k1">def</span> __init__(self): self.a = []
+    <span class="k1">def</span> push(self, x):
+        self.a.append(x)
+        i = len(self.a) - 1
+        <span class="k1">while</span> i &gt; 0 <span class="k1">and</span> self.a[i] &lt; self.a[(i-1)//2]:
+            p = (i - 1) // 2
+            self.a[i], self.a[p] = self.a[p], self.a[i]
+            i = p
+    <span class="k1">def</span> pop(self):
+        a = self.a
+        a[0], a[-1] = a[-1], a[0]
+        top = a.pop()
+        <span class="k1">if</span> a: sift_down(a, 0, len(a))
+        <span class="k1">return</span> top</pre>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

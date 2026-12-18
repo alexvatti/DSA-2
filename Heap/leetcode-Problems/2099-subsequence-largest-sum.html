@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 2099 Subsequence With the Largest Sum</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 2099</p>
+    <h1>⛰️ Subsequence With the Largest Sum</h1>
+    <p class="subtitle">LeetCode 2099 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-ks">
+    <h2>2099 · Find Subsequence of Length K With the Largest Sum <span class="badge same">⛰️ Min heap of size k + sort by index</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/" target="_blank" rel="noopener">🔗 LeetCode 2099</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Pick <code>k</code> numbers with the largest total, keeping their original order. The biggest total always comes from the <strong>k largest numbers</strong>. Keep them in a min heap as <code>(value, index)</code>, then sort by index to restore the order.</p>
+    <ol class="steps"><li>Push <code>(num, i)</code> for every number. The index <code>i</code> remembers its original position.</li><li>If the heap has more than <code>k</code> items, <strong>pop</strong> the smallest. The heap now holds the k largest numbers.</li><li>After the loop the heap has the right numbers, but in heap order, not original order.</li><li><strong>Sort by index</strong> to restore the order.</li><li>Return just the numbers. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+
+class Solution:
+    def maxSubsequence(self, nums: list[int], k: int) -&gt; list[int]:
+        min_heap = []                          # (value, index): keeps the k largest
+        for i, num in enumerate(nums):
+            heapq.heappush(min_heap, (num, i))
+            if len(min_heap) &gt; k:
+                heapq.heappop(min_heap)        # drop the smallest
+        min_heap.sort(key=lambda x: x[1])      # back to original order
+        return [num for num, i in min_heap]</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why keep the index, and why a min heap?</summary>
+      <div class="inner"><p>Largest sum = the k largest <em>values</em>, wherever they sit. Same idea as 215: a min heap of size k whose root is the weakest of the k, the one to drop.</p><p>But a subsequence must keep the original order, and a heap forgets it. So each item is <code>(value, index)</code>, and at the end we sort the k survivors by index.</p><p>If two equal values compete (like the two 3s), any choice gives the same sum, so any valid answer is accepted. Time <code>O(n log k + k log k)</code>, memory <code>O(k)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>nums = [2,1,3,3], k = 2</code> → Output: <code>[3,3]</code></p><p>The subsequence has the largest sum: 3 + 3 = 6.</p><button class="btn primary" data-action="example" data-vis="ks" data-input="2, 1, 3, 3" data-k="2">▶ Try in visualizer</button></div><div class="ex"><h4>Extra (not from your list)</h4><p>Input: <code>nums = [-1,-2,3,4], k = 3</code> → Output: <code>[-1,3,4]</code></p><p>Negative numbers: drop −2, keep −1, 3, 4 (sum 6) in their original order.</p><button class="btn primary" data-action="example" data-vis="ks" data-input="-1, -2, 3, 4" data-k="3">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>nums:
+        <input type="text" id="ks-input" value="2, 1, 3, 3" />
+      </label>
+      <label>k:
+        <input type="number" id="ks-k" value="2" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="ks">Load</button>
+      <button class="btn" data-action="prev" data-vis="ks">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="ks">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="ks">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="ks">⟲ Reset</button>
+    </div>
+    <div class="strip" id="ks-strip"></div>
+    <div class="legend">yellow outline = current number · green = in the heap · orange = kicked out</div>
+    <div class="sec-label">🌳 Tree view (each node shows its first value, the second is under it)</div>
+    <div class="stage tree-stage" id="ks-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap</code>)</div>
+    <div class="stage" id="ks-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="ks-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="ks-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="2099-subsequence-largest-sum.js"></script>
+</body>
+</html>

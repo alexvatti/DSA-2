@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 973 K Closest Points to Origin</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 973</p>
+    <h1>⛰️ K Closest Points to Origin</h1>
+    <p class="subtitle">LeetCode 973 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-kc">
+    <h2>2 · K Closest Points to Origin <span class="badge ends">🗂️ Push all, pop k</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank" rel="noopener">🔗 LeetCode 973</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">
+      Return the <code>k</code> points closest to <code>(0, 0)</code>. Compare the <strong>squared</strong> distance
+      <code>x² + y²</code> (no square root needed) and let a min heap hand out the closest point first.
+    </p>
+    <ol class="steps">
+      <li>For each point compute <code>d = x² + y²</code>.</li>
+      <li><strong>Push</strong> the tuple <code>(d, point)</code>. The heap orders by <code>d</code>.</li>
+      <li>After all N points are in, the root is the closest point.</li>
+      <li><strong>Pop</strong> <code>k</code> times. Each pop returns the closest remaining point.</li>
+      <li>Collect those points in <code>result</code> and return it. 🎯</li>
+    </ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+
+class Solution:
+    def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:
+        min_heap = []
+
+        # 1. Push all N points into the min-heap
+        for point in points:
+            d = point[0]**2 + point[1]**2
+            heapq.heappush(min_heap, (d, point))
+
+        # 2. Pop the k smallest distances from the root
+        result = []
+        for _ in range(k):
+            d, point = heapq.heappop(min_heap)
+            result.append(point)
+
+        return result</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why this heap, and a faster version</summary>
+      <div class="inner">
+        <p>We want the <strong>smallest</strong> distances, so a min heap hands them out in order. Cost: N pushes <code>O(N log N)</code> + k pops <code>O(k log N)</code>, memory <code>O(N)</code>. If two points tie on <code>d</code>, Python compares the points (lists compare item by item), so it still works.</p>
+        <table class="compare">
+          <tr><th></th><th>215 Kth Largest</th><th>973 (this code)</th></tr>
+          <tr><td>Want</td><td>k largest</td><td>k smallest distances</td></tr>
+          <tr><td>Heap</td><td>min heap, size k</td><td>min heap, all N</td></tr>
+          <tr><td>Time</td><td>O(n log k)</td><td>O(N log N + k log N)</td></tr>
+        </table>
+        <p><strong>Size-k version</strong> (mirror of 215): <em>k smallest → max heap of size k</em>. Store <code>-d</code> because <code>heapq</code> is a min heap. O(N log k) time, O(k) memory.</p>
+<pre><code data-py>max_heap = []                                   # (-d, point): root = farthest of the k kept
+for x, y in points:
+    d = x*x + y*y
+    if len(max_heap) &lt; k:
+        heapq.heappush(max_heap, (-d, [x, y]))
+    elif d &lt; -max_heap[0][0]:                  # closer than the farthest kept
+        heapq.heapreplace(max_heap, (-d, [x, y]))
+return [p for _, p in max_heap]</code></pre>
+        <p>Or build with <code>heapq.heapify(min_heap)</code> on a ready list: <code>O(N)</code> instead of N pushes.</p>
+      </div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner">
+        <div class="ex">
+          <h4>Example 1</h4>
+          <p>Input: <code>points = [[1,3],[-2,2]], k = 1</code> → Output: <code>[[-2,2]]</code></p>
+          <p>Distance² of (1,3) is 10 and of (-2,2) is 8, so (-2,2) is closer.</p>
+          <button class="btn primary" data-action="example" data-vis="kc" data-input="1,3; -2,2" data-k="1">▶ Try in visualizer</button>
+        </div>
+        <div class="ex">
+          <h4>Example 2</h4>
+          <p>Input: <code>points = [[3,3],[5,-1],[-2,4]], k = 2</code> → Output: <code>[[3,3],[-2,4]]</code></p>
+          <p>Distances²: 18, 26, 20. The two smallest are (3,3) and (-2,4). Any order is accepted.</p>
+          <button class="btn primary" data-action="example" data-vis="kc" data-input="3,3; 5,-1; -2,4" data-k="2">▶ Try in visualizer</button>
+        </div>
+        <div class="ex">
+          <h4>Extra (not on LeetCode): 6 points</h4>
+          <p>Input: <code>points = [[1,1],[3,4],[-2,2],[5,0],[0,2],[-1,-3]], k = 3</code></p>
+          <p>Gives a bigger heap so you can see more swaps.</p>
+          <button class="btn primary" data-action="example" data-vis="kc" data-input="1,1; 3,4; -2,2; 5,0; 0,2; -1,-3" data-k="3">▶ Try in visualizer</button>
+        </div>
+      </div>
+    </details>
+    <div class="controls">
+      <label>points (x,y; x,y …):
+        <input type="text" id="kc-input" value="3,3; 5,-1; -2,4" />
+      </label>
+      <label>k:
+        <input type="number" id="kc-k" value="2" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="kc">Load</button>
+      <button class="btn" data-action="prev" data-vis="kc">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="kc">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="kc">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="kc">⟲ Reset</button>
+    </div>
+    <div class="strip" id="kc-strip"></div>
+    <div class="legend">yellow outline = current point · green = in the heap · orange = popped into result · up to 10 points</div>
+    <div class="sec-label">🌳 Tree view (each node shows d, the point is under it)</div>
+    <div class="stage tree-stage" id="kc-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap</code>)</div>
+    <div class="stage" id="kc-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="kc-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="kc-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="973-k-closest-points.js"></script>
+</body>
+</html>

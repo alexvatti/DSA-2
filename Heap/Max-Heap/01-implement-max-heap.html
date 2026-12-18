@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · Max Heap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Max Heap</p><h1>⛰️ Max Heap</h1></header>
+<main>
+<section class="pane">
+<h2>Implement Max Heap</h2>
+<div class="cards">
+<div class="c"><b>Difference</b>Only the comparison flips: bigger goes up, parent ≥ children.</div>
+<div class="c"><b>Python trick</b><code>heapq</code> is min-only. Store <code>-x</code> to get a max heap.</div></div>
+<div class="viz" data-k="ops" data-m="max" data-a="9,6,8,2,5,3"></div>
+<pre><span class="cm"># same code as MinHeap, change two comparisons:</span>
+<span class="k1">if</span> l &lt; n <span class="k1">and</span> a[l] <b>&gt;</b> a[big]: big = l
+<span class="k1">if</span> r &lt; n <span class="k1">and</span> a[r] <b>&gt;</b> a[big]: big = r
+
+<span class="cm"># or with heapq:</span>
+h = []; heappush(h, -5); heappush(h, -9)
+largest = -heappop(h)   <span class="cm"># 9</span></pre>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

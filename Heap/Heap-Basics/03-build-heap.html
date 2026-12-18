@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · Build Heap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Heap Basics</p><h1>⛰️ Build Heap</h1></header>
+<main>
+<section class="pane">
+<h2>Build a heap from an array</h2>
+<div class="cards">
+<div class="c"><b>Idea</b>Leaves are already heaps. Start at the last parent, <code>n//2 - 1</code>, and heapify backwards to index 0.</div>
+<div class="c"><b>Why O(n)</b>Most nodes are near the bottom and sink very little.</div>
+<div class="c"><b>Common bug</b>Going front to back. It must be back to front.</div></div>
+<div class="viz" data-k="build" data-m="min" data-a="8,5,9,2,7,1,6"></div>
+<pre><span class="k1">def</span> build_min_heap(a):
+    n = len(a)
+    <span class="k1">for</span> i <span class="k1">in</span> range(n // 2 - 1, -1, -1):
+        sift_down(a, i, n)</pre>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

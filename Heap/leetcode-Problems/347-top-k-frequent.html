@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 347 Top K Frequent Elements</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 347</p>
+    <h1>⛰️ Top K Frequent Elements</h1>
+    <p class="subtitle">LeetCode 347 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-tk">
+    <h2>347 · Top K Frequent Elements <span class="badge same">⛰️ Count + min heap of size k</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener">🔗 LeetCode 347</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Return the <code>k</code> most frequent numbers (any order). Count each number first, then keep the k most frequent in a min heap of <code>(frequency, number)</code>. The root is the <strong>least frequent</strong> of the k, the one to drop.</p>
+    <ol class="steps"><li>Count with <code>Counter(nums)</code>: number → how many times.</li><li>For each <code>(num, freq)</code> push <code>(freq, num)</code>. The heap orders by frequency first.</li><li>If the heap has more than <code>k</code> items, <strong>pop</strong> the least frequent.</li><li>The numbers left in the heap are the k most frequent. Return them. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+from collections import Counter
+
+class Solution:
+    def topKFrequent(self, nums: list[int], k: int) -&gt; list[int]:
+        count = Counter(nums)                # number -&gt; how many times
+        min_heap = []                        # (frequency, number), size k
+        for num, freq in count.items():
+            heapq.heappush(min_heap, (freq, num))
+            if len(min_heap) &gt; k:
+                heapq.heappop(min_heap)      # drop the least frequent
+        return [num for freq, num in min_heap]</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why this works, and other ways</summary>
+      <div class="inner"><p>Same idea as 215, but the thing we rank is the <strong>frequency</strong>. "k largest frequencies" → min heap of size k, so the root is the least frequent of the k kept.</p><p>Tuples compare item by item, so <code>(freq, num)</code> sorts by frequency and breaks ties by the number.</p><table class="compare"><tr><th>Approach</th><th>Time</th><th>Memory</th></tr><tr><td>Sort all counts</td><td>O(m log m)</td><td>O(m)</td></tr><tr><td><strong>Min heap of size k</strong></td><td><strong>O(n + m log k)</strong></td><td><strong>O(m)</strong> for the counts</td></tr><tr><td>Bucket sort by frequency</td><td>O(n)</td><td>O(n)</td></tr></table><p>n = all numbers, m = distinct numbers. A short version: <code>heapq.nlargest(k, count.keys(), key=count.get)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>nums = [1,1,1,2,2,3], k = 2</code> → Output: <code>[1,2]</code></p><p>1 appears 3 times, 2 appears 2 times, 3 once. Any order is accepted.</p><button class="btn primary" data-action="example" data-vis="tk" data-input="1, 1, 1, 2, 2, 3" data-k="2">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>nums = [1], k = 1</code> → Output: <code>[1]</code></p><p>Only one number, so it is the answer.</p><button class="btn primary" data-action="example" data-vis="tk" data-input="1" data-k="1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>nums:
+        <input type="text" id="tk-input" value="1, 1, 1, 2, 2, 3" />
+      </label>
+      <label>k:
+        <input type="number" id="tk-k" value="2" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="tk">Load</button>
+      <button class="btn" data-action="prev" data-vis="tk">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="tk">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="tk">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="tk">⟲ Reset</button>
+    </div>
+    <div class="strip" id="tk-strip"></div>
+    <div class="legend">each box = a distinct number and how many times it appears (×) · yellow outline = current · green = in the heap · orange = kicked out</div>
+    <div class="sec-label">🌳 Tree view (each node shows its first value, the second is under it)</div>
+    <div class="stage tree-stage" id="tk-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap</code>)</div>
+    <div class="stage" id="tk-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="tk-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="tk-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="347-top-k-frequent.js"></script>
+</body>
+</html>

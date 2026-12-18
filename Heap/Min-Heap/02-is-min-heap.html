@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>⛰️ Heap · Is Min Heap?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../assets/concept.css">
+</head><body>
+<header class="chead"><p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#concepts">Concepts</a> › Min Heap</p><h1>⛰️ Is Min Heap?</h1></header>
+<main>
+<section class="pane">
+<h2>Check if an array is a min heap</h2>
+<div class="cards">
+<div class="c"><b>Idea</b>Only parents need checking: indexes <code>0 … n//2 - 1</code>.</div>
+<div class="c"><b>Rule</b>Any child smaller than its parent → False.</div></div>
+<div class="viz" data-k="check" data-m="min" data-a="1,3,2,6,0,5,7"></div>
+<p>Try also <code>1,3,2,6,4,5,7</code> (valid).</p>
+<pre><span class="k1">def</span> is_min_heap(a):
+    n = len(a)
+    <span class="k1">for</span> i <span class="k1">in</span> range(n // 2):
+        l, r = 2*i + 1, 2*i + 2
+        <span class="k1">if</span> l &lt; n <span class="k1">and</span> a[l] &lt; a[i]: <span class="k1">return False</span>
+        <span class="k1">if</span> r &lt; n <span class="k1">and</span> a[r] &lt; a[i]: <span class="k1">return False</span>
+    <span class="k1">return True</span></pre>
+</section>
+</main>
+<div class="pager" id="pager"></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/pager.js"></script>
+<script src="../assets/concepts.js"></script>
+</body></html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 215 Kth Largest Element</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 215</p>
+    <h1>⛰️ Kth Largest Element</h1>
+    <p class="subtitle">LeetCode 215 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-kl">
+    <h2>1 · Kth Largest Element in an Array <span class="badge same">⛰️ Min Heap of size k</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank" rel="noopener">🔗 LeetCode 215</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">
+      Return the <strong>kth largest</strong> value of <code>nums</code> (as if sorted big → small, duplicates count).
+      Keep only the <code>k</code> biggest numbers in a min heap. Its root is the answer.
+    </p>
+    <ol class="steps">
+      <li>Start with an empty <code>min_heap</code>. It will hold the k largest numbers seen so far.</li>
+      <li>Heap has fewer than <code>k</code> items? <strong>Push</strong> the number.</li>
+      <li>Heap is full? Compare the number with the root <code>min_heap[0]</code> (the smallest of the k). Smaller → <strong>ignore</strong>.</li>
+      <li>Otherwise <strong>pop</strong> the root and <strong>push</strong> the number.</li>
+      <li>At the end the root is the kth largest: <code>return min_heap[0]</code>. 🎯</li>
+    </ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+
+class Solution:
+    def findKthLargest(self, nums: list[int], k: int) -> int:
+        min_heap = []
+        for num in nums:
+            if len(min_heap) &lt; k:
+                heapq.heappush(min_heap, num)
+            else:
+                if num &lt; min_heap[0]:
+                    continue
+                else:
+                    heapq.heappop(min_heap)
+                    heapq.heappush(min_heap, num)
+        return min_heap[0]   # smallest of the k largest = kth largest</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why a <u>min</u> heap to find the <u>largest</u>?</summary>
+      <div class="inner">
+        <p><strong>Club with k seats.</strong> The person in the weakest seat stands at the door (the root). A newcomer must beat that person to get in, and then the weakest member leaves.</p>
+        <p>The root of a min heap is the smallest of the k kept numbers, so it is exactly the one to compare with and to remove. A number smaller than the root can never be in the top k, so we ignore it.</p>
+        <table class="compare">
+          <tr><th>Approach</th><th>Time</th><th>Memory</th></tr>
+          <tr><td>Sort everything</td><td>O(n log n)</td><td>O(n)</td></tr>
+          <tr><td>Max heap of all n, pop k−1 times</td><td>O(n + k log n)</td><td>O(n)</td></tr>
+          <tr><td><strong>Min heap of size k</strong></td><td><strong>O(n log k)</strong></td><td><strong>O(k)</strong></td></tr>
+        </table>
+        <p>Tip: <code>heapq.heapreplace(min_heap, num)</code> does the pop + push in one call.</p>
+      </div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner">
+        <div class="ex">
+          <h4>Example 1</h4>
+          <p>Input: <code>nums = [3,2,1,5,6,4], k = 2</code> → Output: <code>5</code></p>
+          <p>Sorted big → small: 6, <strong>5</strong>, 4, 3, 2, 1.</p>
+          <button class="btn primary" data-action="example" data-vis="kl" data-input="3,2,1,5,6,4" data-k="2">▶ Try in visualizer</button>
+        </div>
+        <div class="ex">
+          <h4>Example 2</h4>
+          <p>Input: <code>nums = [3,2,3,1,2,4,5,5,6], k = 4</code> → Output: <code>4</code></p>
+          <p>Sorted big → small: 6, 5, 5, <strong>4</strong>, 3, 3, 2, 2, 1. Duplicates count separately.</p>
+          <button class="btn primary" data-action="example" data-vis="kl" data-input="3,2,3,1,2,4,5,5,6" data-k="4">▶ Try in visualizer</button>
+        </div>
+      </div>
+    </details>
+    <div class="controls">
+      <label>nums:
+        <input type="text" id="kl-input" value="3, 2, 1, 5, 6, 4" />
+      </label>
+      <label>k:
+        <input type="number" id="kl-k" value="2" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="kl">Load</button>
+      <button class="btn" data-action="prev" data-vis="kl">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="kl">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="kl">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="kl">⟲ Reset</button>
+    </div>
+    <div class="strip" id="kl-strip"></div>
+    <div class="legend">yellow outline = current number · green = in the heap · orange = kicked out · faded = ignored</div>
+    <div class="sec-label">🌳 Tree view</div>
+    <div class="stage tree-stage" id="kl-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap</code>)</div>
+    <div class="stage" id="kl-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="kl-log"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="215-kth-largest.js"></script>
+</body>
+</html>

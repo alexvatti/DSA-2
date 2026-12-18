@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap &amp; Priority Queue — Home</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>⛰️ Heap &amp; Priority Queue</h1>
+    <p class="subtitle">Start here. Learn the concepts, then pick a LeetCode problem. Every page is its own file.</p>
+  </header>
+
+  <section class="intro card">
+    <h2>🤔 When do we reach for a heap?</h2>
+    <p>
+      A heap (priority queue) always hands you the <strong>smallest</strong> (min heap) or
+      <strong>largest</strong> (max heap) item first. Push and pop cost <code>O(log n)</code>, and looking at the
+      top costs <code>O(1)</code>. Python's <code>heapq</code> is a <strong>min heap</strong> stored in a plain list.
+    </p>
+    <div class="info-cards">
+      <div class="info-card when">
+        <h3>✅ When to use it</h3>
+        <ul>
+          <li>You need the <strong>k largest / smallest</strong> items</li>
+          <li>You need the <strong>kth</strong> largest / smallest</li>
+          <li>You keep asking for the <strong>best next</strong> item</li>
+          <li>Merging sorted lists, running medians, scheduling</li>
+        </ul>
+      </div>
+      <div class="info-card idea">
+        <h3>💡 Key idea</h3>
+        <p>
+          The top of the heap is always the best candidate. For the k largest, keep a <strong>min heap of size k</strong>:
+          its root is the weakest of the k, so it is the one to compare with and kick out.
+        </p>
+      </div>
+      <div class="info-card spot">
+        <h3>🔍 How to spot it</h3>
+        <p>
+          Words like <strong>"kth"</strong>, <strong>"top k"</strong>, <strong>"k closest"</strong>, <strong>"k most frequent"</strong>.
+          Sorting works but costs <code>O(n log n)</code>. A heap can do <code>O(n log k)</code>.
+        </p>
+      </div>
+    </div>
+    <div class="style-grid">
+      <div class="style-box">
+        <h3>⛰️ Keep a heap of size k</h3>
+        <p>Throw away anything that cannot make the top k.</p>
+        <div class="mini-demo">
+          <span class="mini-cell">5</span><span class="mini-cell">6</span>
+          <div class="mini-arrows same"><span class="mini-arrow slow">▲ root = kth largest</span></div>
+        </div>
+        <p class="use-case">215 Kth Largest · 2099 · 1464 · 347 Top K Frequent</p>
+      </div>
+      <div class="style-box">
+        <h3>🗂️ Push all, pop k</h3>
+        <p>Put everything in, then take the best k from the root.</p>
+        <div class="mini-demo">
+          <span class="mini-cell">8</span><span class="mini-cell">18</span><span class="mini-cell">20</span><span class="mini-cell">26</span>
+          <div class="mini-arrows same"><span class="mini-arrow slow">▲ pop k times</span></div>
+        </div>
+        <p class="use-case">973 K Closest Points</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="problems">🧩 Problems</button>
+    <button class="tab" data-tab="concepts">📚 Concepts</button>
+  </nav>
+
+  <section class="panel active card" id="panel-problems">
+    <h2>🧩 LeetCode problems</h2>
+    <p class="desc">One page per problem: steps, Python code, LeetCode examples and a visualizer.</p>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Find a problem: number, name or pattern…" />
+      <button class="chip on" data-diff="all">All</button>
+      <button class="chip" data-diff="easy">Easy</button>
+      <button class="chip" data-diff="medium">Medium</button>
+      <button class="chip" data-diff="hard">Hard</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="plist"></div>
+    <div class="howto">
+      <strong>➕ Adding a problem (up to 10)</strong>
+      <ol>
+        <li>Copy <code>leetcode-Problems/215-kth-largest.html</code> and its <code>.js</code>, rename both, edit the text and the builder.</li>
+        <li>Add one line to <code>PROBLEMS</code> in <code>data.js</code>.</li>
+        <li>It appears here, in the search, and in the prev / next links automatically.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel card" id="panel-concepts">
+    <h2>📚 Heap concepts</h2>
+    <p class="desc">Read these in order if you are new. Each concept has its own page with pictures and code.</p>
+    <div id="clist"></div>
+  </section>
+
+  <footer class="site-footer">Heap series · concepts and problems are separate files linked from this page</footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>
