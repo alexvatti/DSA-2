@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 3318 X-Sum of All K-Long Subarrays I</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 3318</p>
+    <h1>⛰️ X-Sum of All K-Long Subarrays I</h1>
+    <p class="subtitle">LeetCode 3318 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-xs">
+    <h2>3318 · Find X-Sum of All K-Long Subarrays I <span class="badge same">⛰️ Min heap of size x (per window)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/" target="_blank" rel="noopener">🔗 LeetCode 3318</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">For every window of <code>k</code> numbers keep only the <code>x</code> most frequent values (ties: the <strong>bigger value</strong> counts as more frequent) and add them up. Per window, a min heap of <code>(frequency, value)</code> with size <code>x</code> does the keeping.</p>
+    <ol class="steps"><li>For each window <code>nums[i:i+k]</code>, count values with <code>Counter</code>.</li><li>Push <code>(freq, value)</code> for every distinct value. If the heap has more than <code>x</code> items, <strong>pop</strong> the smallest, which is the least frequent (smaller value on a tie).</li><li>Sum <code>freq × value</code> over what is left in the heap. That is the x-sum.</li><li>Collect one x-sum per window and return the list. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+from collections import Counter
+
+class Solution:
+    def findXSum(self, nums: list[int], k: int, x: int) -&gt; list[int]:
+        def x_sum(window):
+            count = Counter(window)                  # value -&gt; how many times
+            min_heap = []                            # (frequency, value), size x
+            for value, freq in count.items():
+                heapq.heappush(min_heap, (freq, value))
+                if len(min_heap) &gt; x:
+                    heapq.heappop(min_heap)          # drop the least frequent
+            return sum(freq * value for freq, value in min_heap)
+
+        return [x_sum(nums[i:i + k]) for i in range(len(nums) - k + 1)]</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why (frequency, value) and a size-x heap?</summary>
+      <div class="inner"><p>The rule says: more occurrences wins, and on a tie the <strong>bigger value</strong> wins. A tuple <code>(freq, value)</code> compares exactly like that, so in a min heap the root is the weakest of the x kept: lowest frequency, and the smaller value on a tie. That is the one to drop.</p><p>If a window has fewer than <code>x</code> distinct values the heap never fills, so the x-sum is the sum of the whole window, as the problem says.</p><p>Cost: <code>n − k + 1</code> windows, each <code>O(k + m log x)</code> with <code>m</code> distinct values. With <code>n ≤ 50</code> this brute force is fine. The Hard version (3321) needs a sliding window that updates instead of recounting.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>nums = [1,1,2,2,3,4,2,3], k = 6, x = 2</code> → Output: <code>[6,10,12]</code></p><p>Window [1,1,2,2,3,4] keeps 1 and 2 → 1+1+2+2 = 6. Window [1,2,2,3,4,2] keeps 2 and 4 (4 beats 3 and 1 on a tie) → 2+2+2+4 = 10.</p><button class="btn primary" data-action="example" data-vis="xs" data-input="1, 1, 2, 2, 3, 4, 2, 3" data-k="6" data-x="2">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>nums = [3,8,7,8,7,5], k = 2, x = 2</code> → Output: <code>[11,15,15,15,12]</code></p><p>k = x, so each answer is just the sum of the window.</p><button class="btn primary" data-action="example" data-vis="xs" data-input="3, 8, 7, 8, 7, 5" data-k="2" data-x="2">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>nums (up to 12):
+        <input type="text" id="xs-input" value="1, 1, 2, 2, 3, 4, 2, 3" />
+      </label>
+      <label>k:
+        <input type="number" id="xs-k" value="6" min="1" />
+      </label>
+      <label>x:
+        <input type="number" id="xs-x" value="2" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="xs">Load</button>
+      <button class="btn" data-action="prev" data-vis="xs">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="xs">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="xs">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="xs">⟲ Reset</button>
+    </div>
+    <div class="strip" id="xs-strip"></div>
+    <div class="legend">green = numbers inside the current window · the heap is rebuilt for every window</div>
+    <div class="sec-label">🌳 Tree view (each node: frequency, with the value under it)</div>
+    <div class="stage tree-stage" id="xs-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap of (frequency, value)</code>)</div>
+    <div class="stage" id="xs-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="xs-log"></div>
+    <div class="sec-label">📤 answer so far (one x-sum per window)</div>
+    <div class="found" id="xs-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="3318-x-sum-k-long-subarrays.js"></script>
+</body>
+</html>

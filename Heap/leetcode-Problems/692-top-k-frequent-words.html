@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 692 Top K Frequent Words</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 692</p>
+    <h1>⛰️ Top K Frequent Words</h1>
+    <p class="subtitle">LeetCode 692 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-tw">
+    <h2>692 · Top K Frequent Words <span class="badge ends">🗂️ Max heap of (−frequency, word), pop k</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/top-k-frequent-words/" target="_blank" rel="noopener">🔗 LeetCode 692</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Return the <code>k</code> most frequent words, <strong>highest frequency first</strong>, and words with the same frequency in <strong>alphabetical order</strong>. A heap of <code>(−frequency, word)</code> hands them out in exactly that order, because tuples compare the word when the frequencies tie.</p>
+    <ol class="steps"><li>Count the words with <code>Counter(words)</code>.</li><li>Build <code>[(-freq, word), ...]</code> and <code>heapify</code>. Negative frequency puts the biggest count first, and on a tie the smaller word comes first.</li><li><strong>Pop</strong> <code>k</code> times. Each pop is the next best word.</li><li>Return the popped words in that order. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+from collections import Counter
+
+class Solution:
+    def topKFrequent(self, words: list[str], k: int) -&gt; list[str]:
+        count = Counter(words)                                       # word -&gt; how many times
+        max_heap = [(-freq, word) for word, freq in count.items()]   # most frequent first
+        heapq.heapify(max_heap)                                      # tie: smaller word first
+        return [heapq.heappop(max_heap)[1] for _ in range(k)]</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why this order works, and the O(n log k) follow-up</summary>
+      <div class="inner"><p>A tuple <code>(-freq, word)</code> compares the negative frequency first (bigger frequency = smaller number = comes out first), then the word (alphabetical). That is exactly the order the problem wants, so popping <code>k</code> times gives the answer already sorted. Cost: <code>O(m + k log m)</code> for <code>m</code> distinct words.</p><p><strong>Follow-up (O(n log k)):</strong> keep a <em>min</em> heap of size <code>k</code> whose root is the weakest word: lowest frequency, or the same frequency and alphabetically later. Python tuples cannot express "later word is weaker" directly, so wrap the pair in a class:</p><pre><code data-py>class Pair:
+    def __init__(self, freq, word):
+        self.freq, self.word = freq, word
+    def __lt__(self, other):             # "smaller" = weaker
+        if self.freq != other.freq:
+            return self.freq &lt; other.freq
+        return self.word &gt; other.word    # same freq: alphabetically later is weaker
+
+min_heap = []
+for word, freq in count.items():
+    heapq.heappush(min_heap, Pair(freq, word))
+    if len(min_heap) &gt; k:
+        heapq.heappop(min_heap)
+result = [heapq.heappop(min_heap).word for _ in range(len(min_heap))]
+return result[::-1]                      # weakest came out first</code></pre></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>words = ["i","love","leetcode","i","love","coding"], k = 2</code> → Output: <code>["i","love"]</code></p><p>"i" and "love" are the two most frequent. "i" comes before "love" alphabetically.</p><button class="btn primary" data-action="example" data-vis="tw" data-input="i, love, leetcode, i, love, coding" data-k="2">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>words = ["the","day","is","sunny","the","the","the","sunny","is","is"], k = 4</code> → Output: <code>["the","is","sunny","day"]</code></p><p>Counts: the = 4, is = 3, sunny = 2, day = 1.</p><button class="btn primary" data-action="example" data-vis="tw" data-input="the, day, is, sunny, the, the, the, sunny, is, is" data-k="4">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>words (up to 12):
+        <input type="text" id="tw-input" value="i, love, leetcode, i, love, coding" />
+      </label>
+      <label>k:
+        <input type="number" id="tw-k" value="2" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="tw">Load</button>
+      <button class="btn" data-action="prev" data-vis="tw">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="tw">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="tw">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="tw">⟲ Reset</button>
+    </div>
+    <div class="strip" id="tw-strip"></div>
+    <div class="legend">each box = one word of the input · green = counted · orange = already popped into the result · tree and list show the real frequencies, the word under each node</div>
+    <div class="sec-label">🌳 Tree view (real frequencies, most frequent on top, the word under it)</div>
+    <div class="stage tree-stage" id="tw-tree"></div>
+    <div class="sec-label">📋 List view (<code>max_heap — Python stores (−frequency, word)</code>)</div>
+    <div class="stage" id="tw-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="tw-log"></div>
+    <div class="sec-label">📤 result (highest frequency first)</div>
+    <div class="found" id="tw-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="692-top-k-frequent-words.js"></script>
+</body>
+</html>

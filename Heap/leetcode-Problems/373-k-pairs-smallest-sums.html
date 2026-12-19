@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 373 K Pairs with Smallest Sums</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 373</p>
+    <h1>⛰️ K Pairs with Smallest Sums</h1>
+    <p class="subtitle">LeetCode 373 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-kp">
+    <h2>373 · Find K Pairs with Smallest Sums <span class="badge same">⛰️ Min heap of (sum, i, j)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/find-k-pairs-with-smallest-sums/" target="_blank" rel="noopener">🔗 LeetCode 373</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Two <strong>sorted</strong> arrays. Return the <code>k</code> pairs (one number from each) with the smallest sums. Do not build all pairs. The smallest pair is <code>nums1[0] + nums2[0]</code>, and after taking a pair the only new candidate is the <strong>next one in the same row</strong>. A min heap holds just that frontier.</p>
+    <ol class="steps"><li>Push <code>(nums1[i] + nums2[0], i, 0)</code> for the first <code>min(k, len(nums1))</code> rows. Each row starts with its smallest pair.</li><li><strong>Pop</strong> the smallest sum <code>(s, i, j)</code>. That pair is the next answer.</li><li>Push the next pair in the same row, <code>(nums1[i] + nums2[j+1], i, j+1)</code>, if <code>j+1</code> exists.</li><li>Repeat until you have <code>k</code> pairs (or the heap is empty). 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+
+class Solution:
+    def kSmallestPairs(self, nums1: list[int], nums2: list[int], k: int) -&gt; list[list[int]]:
+        if not nums1 or not nums2:
+            return []
+        min_heap = []                                      # (sum, i, j)
+        for i in range(min(k, len(nums1))):
+            heapq.heappush(min_heap, (nums1[i] + nums2[0], i, 0))
+        result = []
+        while min_heap and len(result) &lt; k:
+            s, i, j = heapq.heappop(min_heap)              # smallest sum so far
+            result.append([nums1[i], nums2[j]])
+            if j + 1 &lt; len(nums2):                         # next pair in the same row
+                heapq.heappush(min_heap, (nums1[i] + nums2[j + 1], i, j + 1))
+        return result</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why only the next pair in the row?</summary>
+      <div class="inner"><p>Both arrays are sorted, so in row <code>i</code> the sums only grow as <code>j</code> grows. After taking <code>(i, j)</code>, the only pair of that row that can be next is <code>(i, j+1)</code>. Everything further right is bigger, so there is no need to push it yet.</p><p>Only the first <code>k</code> rows matter: row <code>i</code> starts with a sum at least as big as every earlier row's first pair, so rows beyond <code>k</code> can never reach the top k.</p><p>Items are tuples <code>(sum, i, j)</code>, so equal sums are broken by <code>i</code>, then <code>j</code>. Time <code>O(k log min(k, n))</code>, memory <code>O(min(k, n))</code>. Building all <code>n × m</code> pairs and sorting would cost <code>O(nm log nm)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>nums1 = [1,7,11], nums2 = [2,4,6], k = 3</code> → Output: <code>[[1,2],[1,4],[1,6]]</code></p><p>The first 3 pairs by sum are [1,2] (3), [1,4] (5) and [1,6] (7).</p><button class="btn primary" data-action="example" data-vis="kp" data-input="1, 7, 11" data-input2="2, 4, 6" data-k="3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>nums1 = [1,1,2], nums2 = [1,2,3], k = 2</code> → Output: <code>[[1,1],[1,1]]</code></p><p>The two 1s in nums1 each pair with 1 for the smallest sum, 2.</p><button class="btn primary" data-action="example" data-vis="kp" data-input="1, 1, 2" data-input2="1, 2, 3" data-k="2">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>nums1 (sorted):
+        <input type="text" id="kp-input" value="1, 7, 11" />
+      </label>
+      <label>nums2 (sorted):
+        <input type="text" id="kp-input2" value="2, 4, 6" />
+      </label>
+      <label>k:
+        <input type="number" id="kp-k" value="3" min="1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="kp">Load</button>
+      <button class="btn" data-action="prev" data-vis="kp">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="kp">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="kp">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="kp">⟲ Reset</button>
+    </div>
+    <div class="strip" id="kp-strip"></div>
+    <div class="legend">first row of boxes = nums1, second part = nums2 · green = nums1 value that has a pair in the heap · yellow outline = nums1 value of the pair just popped · orange = its nums2 value</div>
+    <div class="sec-label">🌳 Tree view (each node: the sum, with the pair under it)</div>
+    <div class="stage tree-stage" id="kp-tree"></div>
+    <div class="sec-label">📋 List view (<code>min_heap of (sum, i, j)</code>)</div>
+    <div class="stage" id="kp-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="kp-log"></div>
+    <div class="sec-label">📤 result pairs</div>
+    <div class="found" id="kp-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="373-k-pairs-smallest-sums.js"></script>
+</body>
+</html>

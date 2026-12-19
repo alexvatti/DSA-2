@@ -19,6 +19,21 @@ const PROBLEMS = [
   { n: 347, title: "Top K Frequent Elements", diff: "medium", pattern: "Count + min heap of size k",
     blurb: "Count each number, then keep the k most frequent as (frequency, number).",
     file: "leetcode-Problems/347-top-k-frequent.html", lc: "https://leetcode.com/problems/top-k-frequent-elements/" },
+  { n: 1046, title: "Last Stone Weight", diff: "easy", pattern: "Max heap (store negatives)",
+    blurb: "Always smash the two heaviest stones. A max heap hands them out; heapq needs negatives.",
+    file: "leetcode-Problems/1046-last-stone-weight.html", lc: "https://leetcode.com/problems/last-stone-weight/" },
+  { n: 3318, title: "Find X-Sum of All K-Long Subarrays I", diff: "easy", pattern: "Count + min heap of size x (per window)",
+    blurb: "For every window keep the x most frequent values as (frequency, value), then add them up.",
+    file: "leetcode-Problems/3318-x-sum-k-long-subarrays.html", lc: "https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/" },
+  { n: 373, title: "Find K Pairs with Smallest Sums", diff: "medium", pattern: "Min heap of (sum, i, j)",
+    blurb: "Two sorted arrays: start with each row's first pair, pop the smallest, push the next pair in that row.",
+    file: "leetcode-Problems/373-k-pairs-smallest-sums.html", lc: "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/" },
+  { n: 451, title: "Sort Characters By Frequency", diff: "medium", pattern: "Max heap of (-frequency, char)",
+    blurb: "Count characters, heapify (-freq, char), pop the most frequent and write it freq times.",
+    file: "leetcode-Problems/451-sort-characters-by-frequency.html", lc: "https://leetcode.com/problems/sort-characters-by-frequency/" },
+  { n: 692, title: "Top K Frequent Words", diff: "medium", pattern: "Max heap of (-frequency, word), pop k",
+    blurb: "Same count idea, but ties go alphabetically. The (-freq, word) tuple does it for free.",
+    file: "leetcode-Problems/692-top-k-frequent-words.html", lc: "https://leetcode.com/problems/top-k-frequent-words/" },
 ];
 
 const CONCEPTS = [

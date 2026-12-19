@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 1046 Last Stone Weight</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 1046</p>
+    <h1>⛰️ Last Stone Weight</h1>
+    <p class="subtitle">LeetCode 1046 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-lw">
+    <h2>1046 · Last Stone Weight <span class="badge ends">🔼 Max heap (store negatives)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/last-stone-weight/" target="_blank" rel="noopener">🔗 LeetCode 1046</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Each turn smash the two <strong>heaviest</strong> stones. We always need the biggest item, so use a <strong>max heap</strong>. Python's <code>heapq</code> is a min heap, so we store <strong>negative</strong> weights.</p>
+    <ol class="steps"><li>Build the heap: <code>max_heap = [-s for s in stones]</code> then <code>heapify</code>.</li><li>While more than one stone is left, pop the heaviest <code>y</code> and the second heaviest <code>x</code> (negate to get real weights).</li><li>If <code>y != x</code>, push the leftover <code>y − x</code> (as a negative). If they are equal, both vanish.</li><li>At the end return the last stone, or <code>0</code> if none is left. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+
+class Solution:
+    def lastStoneWeight(self, stones: list[int]) -&gt; int:
+        max_heap = [-s for s in stones]      # heapq is a min heap, so store negatives
+        heapq.heapify(max_heap)
+        while len(max_heap) &gt; 1:
+            y = -heapq.heappop(max_heap)     # heaviest
+            x = -heapq.heappop(max_heap)     # second heaviest
+            if y != x:
+                heapq.heappush(max_heap, -(y - x))
+        return -max_heap[0] if max_heap else 0</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why a max heap, and why negatives?</summary>
+      <div class="inner"><p>Every turn asks for the heaviest stone, and the leftover goes back in. That is exactly a priority queue. Sorting each turn would cost <code>O(n log n)</code> per smash. A heap makes each pop and push <code>O(log n)</code>.</p><p><code>heapq</code> only has a min heap. The smallest of the negatives is the heaviest stone: −8 &lt; −7, so −8 sits at the root. Negate when you pop, negate when you push.</p><p>Total time <code>O(n log n)</code>, memory <code>O(n)</code>. This page shows the real weights so the tree reads like a max heap.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>stones = [2,7,4,1,8,1]</code> → Output: <code>1</code></p><p>Smash 8 and 7 → 1, then 4 and 2 → 2, then 2 and 1 → 1, then 1 and 1 → 0, leaving a stone of weight 1.</p><button class="btn primary" data-action="example" data-vis="lw" data-input="2, 7, 4, 1, 8, 1">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>stones = [1]</code> → Output: <code>1</code></p><p>Only one stone, so nothing to smash.</p><button class="btn primary" data-action="example" data-vis="lw" data-input="1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>stones:
+        <input type="text" id="lw-input" value="2, 7, 4, 1, 8, 1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="lw">Load</button>
+      <button class="btn" data-action="prev" data-vis="lw">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="lw">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="lw">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="lw">⟲ Reset</button>
+    </div>
+    <div class="strip" id="lw-strip"></div>
+    <div class="legend">original stones · the heap changes as stones are smashed · tree and list show the real weights, heaviest on top</div>
+    <div class="sec-label">🌳 Tree view (real weights, heaviest on top)</div>
+    <div class="stage tree-stage" id="lw-tree"></div>
+    <div class="sec-label">📋 List view (<code>max_heap — Python stores the negatives</code>)</div>
+    <div class="stage" id="lw-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="lw-log"></div>
+    <div class="sec-label">📤 smash log</div>
+    <div class="found" id="lw-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="1046-last-stone-weight.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ Heap · LeetCode 451 Sort Characters By Frequency</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">⛰️ Heap home</a> › <a href="../index.html#problems">Problems</a> › 451</p>
+    <h1>⛰️ Sort Characters By Frequency</h1>
+    <p class="subtitle">LeetCode 451 · read it, open the examples, then watch the heap work</p>
+  </header>
+
+  <section class="panel active card" id="panel-sc">
+    <h2>451 · Sort Characters By Frequency <span class="badge ends">🗂️ Max heap of (−frequency, char)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/sort-characters-by-frequency/" target="_blank" rel="noopener">🔗 LeetCode 451</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Sort the characters by how often they appear, <strong>most frequent first</strong>. Count each character, put <code>(−frequency, character)</code> in a heap, then pop the most frequent one and write it <code>frequency</code> times.</p>
+    <ol class="steps"><li>Count the characters with <code>Counter(s)</code>.</li><li>Build the heap from <code>(-freq, ch)</code> pairs and <code>heapify</code>. We store negatives because <code>heapq</code> is a min heap.</li><li><strong>Pop</strong> the root: the character with the highest frequency left.</li><li>Append <code>ch * freq</code> to the result.</li><li>Repeat until the heap is empty, then <code>"".join(result)</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>import heapq
+from collections import Counter
+
+class Solution:
+    def frequencySort(self, s: str) -&gt; str:
+        count = Counter(s)                                        # char -&gt; how many times
+        max_heap = [(-freq, ch) for ch, freq in count.items()]    # negatives: heapq is a min heap
+        heapq.heapify(max_heap)
+        result = []
+        while max_heap:
+            freq, ch = heapq.heappop(max_heap)                    # most frequent left
+            result.append(ch * -freq)
+        return "".join(result)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why a max heap, and what about ties?</summary>
+      <div class="inner"><p>We repeatedly need "the most frequent character left", which is exactly what a max heap gives. Because <code>heapq</code> is a min heap, the frequency is stored as a negative: −3 comes out before −1.</p><p>Equal frequencies are broken by the second item, the character, in alphabetical (code) order. So <code>'A'</code> comes before <code>'a'</code>. The problem accepts any order among equal frequencies, but all copies of a character must stay together.</p><table class="compare"><tr><th>Approach</th><th>Time</th><th>Memory</th></tr><tr><td>Heap of distinct characters</td><td>O(n + m log m)</td><td>O(n)</td></tr><tr><td>Bucket sort by frequency</td><td>O(n)</td><td>O(n)</td></tr></table><p>n = length of s, m = distinct characters. Shortcut: <code>sorted(count, key=count.get, reverse=True)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>s = "tree"</code> → Output: <code>"eert"</code></p><p>'e' appears twice, 'r' and 't' once each. "eetr" is also valid.</p><button class="btn primary" data-action="example" data-vis="sc" data-input="tree">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>s = "cccaaa"</code> → Output: <code>"aaaccc"</code></p><p>Both appear 3 times, so "cccaaa" is valid too. "cacaca" is wrong because the same characters must stay together.</p><button class="btn primary" data-action="example" data-vis="sc" data-input="cccaaa">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>s = "Aabb"</code> → Output: <code>"bbAa"</code></p><p>'A' and 'a' are different characters. "bbaA" is also valid, "Aabb" is not.</p><button class="btn primary" data-action="example" data-vis="sc" data-input="Aabb">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>s (up to 12 characters):
+        <input type="text" id="sc-input" value="tree" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="sc">Load</button>
+      <button class="btn" data-action="prev" data-vis="sc">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="sc">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="sc">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="sc">⟲ Reset</button>
+    </div>
+    <div class="strip" id="sc-strip"></div>
+    <div class="legend">each box = one character of s · green = counted · orange = already written to the result (all copies of it) · tree and list show the real frequencies, most frequent on top</div>
+    <div class="sec-label">🌳 Tree view (real frequencies, most frequent on top, the character under it)</div>
+    <div class="stage tree-stage" id="sc-tree"></div>
+    <div class="sec-label">📋 List view (<code>max_heap — Python stores (−frequency, char)</code>)</div>
+    <div class="stage" id="sc-list"></div>
+    <div class="legend">children of index i are at 2i+1 and 2i+2 · parent is (i−1)//2</div>
+    <div class="log" id="sc-log"></div>
+    <div class="sec-label">📤 result pieces (joined at the end)</div>
+    <div class="found" id="sc-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Heap series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="451-sort-characters-by-frequency.js"></script>
+</body>
+</html>
