@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 117 Populating Next Right Pointers in Each Node II</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 117</p>
+    <h1>🌳 Populating Next Right Pointers in Each Node II</h1>
+    <p class="subtitle">LeetCode 117 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-n2">
+    <h2>117 · Populating Next Right Pointers in Each Node II <span class="badge ends">🌊 Level by level with a dummy node (O(1) space)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/" target="_blank" rel="noopener">🔗 LeetCode 117</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Same goal as 116, but the tree can be <strong>any</strong> shape (nodes may lack children). Walk the current level through its <code>next</code> pointers and <strong>chain together the children</strong> with a <code>tail</code> pointer that starts at a dummy node.</p>
+    <ol class="steps"><li><code>head</code> = first node of the current level.</li><li>Make a <code>dummy</code> node and <code>tail = dummy</code>.</li><li>For every node on this level (via <code>next</code>): if it has a left child, <code>tail.next = left; tail = tail.next</code>. Same for the right child.</li><li>The next level starts at <code>dummy.next</code>: <code>head = dummy.next</code>. Repeat. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def connect(self, root: "Node") -&gt; "Node":
+        head = root
+        while head:
+            dummy = Node(0)                          # placeholder before the next level
+            tail = dummy
+            while head:                              # walk the current level
+                if head.left:
+                    tail.next = head.left
+                    tail = tail.next
+                if head.right:
+                    tail.next = head.right
+                    tail = tail.next
+                head = head.next
+            head = dummy.next                        # first node of the next level
+        return root</code></pre>
+    </details>
+    <details class="why">
+      <summary>What the dummy node is for</summary>
+      <div class="inner"><p>Missing children make it hard to know where the next level starts. The dummy node solves that: the first child you link becomes <code>dummy.next</code>, which is the start of the next level, and <code>tail</code> always points to the last node linked so far.</p><p>Time <code>O(n)</code>, space <code>O(1)</code> (the dummy is one node).</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,2,3,4,5,null,7]</code> → Output: <code>[1,#,2,3,#,4,5,7,#]</code></p><p>Level 2 is 4, 5, 7: 5 links over the missing child to 7.</p><button class="btn primary" data-action="example" data-vis="n2" data-input="1,2,3,4,5,null,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>Nothing to connect.</p><button class="btn primary" data-action="example" data-vis="n2" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="n2-input" value="1,2,3,4,5,null,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="n2">Load</button>
+      <button class="btn" data-action="prev" data-vis="n2">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="n2">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="n2">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="n2">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="n2-tree"></div>
+    <div class="sec-label" id="n2-stacktitle">🔎 pointers</div>
+    <div class="stackbox" id="n2-stack"></div>
+    <div class="log" id="n2-log"></div>
+    <div class="sec-label">📤 next pointers (level by level, # = end)</div>
+    <div class="found" id="n2-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="117-next-right-pointers-ii.js"></script>
+</body>
+</html>

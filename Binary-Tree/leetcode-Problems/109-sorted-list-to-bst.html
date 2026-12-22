@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 109 Convert Sorted List to Binary Search Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 109</p>
+    <h1>🌳 Convert Sorted List to Binary Search Tree</h1>
+    <p class="subtitle">LeetCode 109 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-sl">
+    <h2>109 · Convert Sorted List to Binary Search Tree <span class="badge ends">🌳 Copy to an array, middle is the root</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/" target="_blank" rel="noopener">🔗 LeetCode 109</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Turn a <strong>sorted linked list</strong> into a height-balanced BST. A linked list cannot jump to its middle, so first <strong>copy the values into an array</strong>, then do exactly what 108 does: the middle is the root, build each half the same way.</p>
+    <ol class="steps"><li>Walk the list and copy the values into <code>values</code>.</li><li><code>build(lo, hi)</code>: empty range → <code>None</code>.</li><li><code>mid = (lo + hi) // 2</code> becomes the root.</li><li>Build the left half and the right half the same way. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def sortedListToBST(self, head: Optional[ListNode]) -&gt; Optional[TreeNode]:
+        values = []
+        while head:                                  # linked list -&gt; array
+            values.append(head.val)
+            head = head.next
+
+        def build(lo, hi):
+            if lo &gt; hi:
+                return None
+            mid = (lo + hi) // 2
+            node = TreeNode(values[mid])
+            node.left = build(lo, mid - 1)
+            node.right = build(mid + 1, hi)
+            return node
+
+        return build(0, len(values) - 1)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why copy to an array, and the O(1)-extra-space alternative</summary>
+      <div class="inner"><p>Finding the middle of a linked list costs <code>O(n)</code> each time. Copying once into an array makes every "middle" an <code>O(1)</code> lookup: <code>O(n)</code> time, <code>O(n)</code> extra space.</p><p>Without the copy you can use <strong>slow and fast pointers</strong> to find the middle, which gives <code>O(n log n)</code> time and <code>O(log n)</code> space, or build the tree with an <em>inorder simulation</em> in <code>O(n)</code> time.</p><p>The page builds <code>[0,-10,5,null,-3,null,9]</code> for the first example, a valid answer (LeetCode also lists <code>[0,-3,9,-10,null,5]</code>).</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>head = [-10,-3,0,5,9]</code> → Output: <code>[0,-3,9,-10,null,5]</code> (any balanced BST)</p><p>0 is the middle, so it is the root.</p><button class="btn primary" data-action="example" data-vis="sl" data-input="-10,-3,0,5,9">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>head = []</code> → Output: <code>[]</code></p><p>An empty list gives an empty tree.</p><button class="btn primary" data-action="example" data-vis="sl" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>sorted list (head → tail, up to 12):
+        <input type="text" id="sl-input" value="-10,-3,0,5,9" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="sl">Load</button>
+      <button class="btn" data-action="prev" data-vis="sl">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="sl">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="sl">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="sl">⟲ Reset</button>
+    </div>
+    <div class="strip" id="sl-strip"></div>
+    <div class="legend">array copy of the list: green = the current range lo…hi · yellow = mid (the next root) · faded = outside the range</div>
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="sl-tree"></div>
+    <div class="sec-label" id="sl-stacktitle">📚 Call stack: build(lo, hi)</div>
+    <div class="stackbox" id="sl-stack"></div>
+    <div class="log" id="sl-log"></div>
+    <div class="sec-label">📤 tree built (level order)</div>
+    <div class="found" id="sl-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="109-sorted-list-to-bst.js"></script>
+</body>
+</html>

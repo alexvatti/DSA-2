@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 257 Binary Tree Paths</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 257</p>
+    <h1>🌳 Binary Tree Paths</h1>
+    <p class="subtitle">LeetCode 257 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-bp">
+    <h2>257 · Binary Tree Paths <span class="badge same">🌳 DFS carries the path down</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/binary-tree-paths/" target="_blank" rel="noopener">🔗 LeetCode 257</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Return every <strong>root-to-leaf path</strong> as a string like <code>"1->2->5"</code>. Carry the path built so far down the recursion and save it at each leaf.</p>
+    <ol class="steps"><li>Start with an empty path string.</li><li>At a node: add its value to the path.</li><li>If it is a <strong>leaf</strong>, save the path in <code>result</code>.</li><li>Otherwise continue into the left and right child with <code>path + "-&gt;"</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def binaryTreePaths(self, root: Optional[TreeNode]) -&gt; List[str]:
+        result = []
+
+        def dfs(node, path):
+            if not node:
+                return
+            path += str(node.val)
+            if not node.left and not node.right:     # leaf: one full path
+                result.append(path)
+                return
+            dfs(node.left, path + "-&gt;")
+            dfs(node.right, path + "-&gt;")
+
+        dfs(root, "")
+        return result</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why no "undo" step is needed</summary>
+      <div class="inner"><p>Python strings are immutable, so every call gets its own copy of the path. Going back up automatically "forgets" the part you added below. If you used a <em>list</em> for the path you would have to <code>pop()</code> after each recursive call. That undo step is called <strong>backtracking</strong>.</p><p>Time is about <code>O(n)</code> to visit the nodes plus the cost of building the strings. Space <code>O(h)</code> for the recursion.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,2,3,null,5]</code> → Output: <code>["1->2->5","1->3"]</code></p><p>Two leaves (5 and 3), so two paths.</p><button class="btn primary" data-action="example" data-vis="bp" data-input="1,2,3,null,5">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1]</code> → Output: <code>["1"]</code></p><p>A single node is a leaf.</p><button class="btn primary" data-action="example" data-vis="bp" data-input="1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="bp-input" value="1,2,3,null,5" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="bp">Load</button>
+      <button class="btn" data-action="prev" data-vis="bp">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="bp">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="bp">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="bp">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="bp-tree"></div>
+    <div class="sec-label" id="bp-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="bp-stack"></div>
+    <div class="log" id="bp-log"></div>
+    <div class="sec-label">📤 paths</div>
+    <div class="found" id="bp-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="257-binary-tree-paths.js"></script>
+</body>
+</html>

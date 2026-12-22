@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · Tree words</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#concepts">Concepts</a> › Tree Basics</p>
+    <h1>🌳 Tree words</h1>
+    <p class="subtitle">Root, parent, child, leaf, depth, height. Click a node to see them.</p>
+  </header>
+  <section class="card"><h2>🌳 What is a tree?</h2><p>A tree is a set of <strong>nodes</strong> joined by <strong>edges</strong>, starting at one top node, the <strong>root</strong>. In a <strong>binary</strong> tree every node has <strong>at most 2 children</strong>: a <em>left</em> child and a <em>right</em> child. A missing child is <code>None</code>. There are no loops: from the root there is exactly one way down to any node.</p><div class="info-cards"><div class="info-card when"><h3>👨‍👩‍👧 Family words</h3><p><strong>Parent</strong>: the node above. <strong>Children</strong>: the nodes directly below. <strong>Siblings</strong>: children of the same parent. <strong>Root</strong>: the top node, it has no parent. <strong>Ancestors</strong> are everyone above you, <strong>descendants</strong> everyone below.</p></div><div class="info-card idea"><h3>🍃 Leaf vs internal</h3><p>A <strong>leaf</strong> has no children (the bottom of the tree). An <strong>internal</strong> node has at least one child. The root is internal unless the tree is a single node.</p></div><div class="info-card spot"><h3>📏 Depth vs height</h3><p><strong>Depth</strong> of a node = edges from the <em>root down to it</em> (root = 0). <strong>Height</strong> of a node = edges from it <em>down to its deepest leaf</em> (leaf = 0). Height of the tree = height of the root.</p></div></div></section><section class="card"><h2>🖱️ Click a node</h2><p>Click any node to see its family, depth and height. Green = children, orange = parent, yellow = selected. Type your own tree (level order, <code>null</code> for a missing child) and press Load.</p><div class="controls"><label>root (level order, null = missing): <input type="text" id="ex-input" value="1,2,3,4,5,null,6" /></label><button class="btn primary" data-action="load" data-vis="ex">Load</button></div><div class="stage tree-stage" id="ex-tree"></div><div class="log" id="ex-log"></div></section><section class="card"><h2>🔢 Counting rules</h2><table class="tbl"><tr><th>What</th><th>Rule</th></tr><tr><td>Edges</td><td><code>n − 1</code> for n nodes</td></tr><tr><td>Levels</td><td>height + 1</td></tr><tr><td>Max nodes at depth d</td><td><code>2^d</code></td></tr><tr><td>Perfect tree of height h</td><td><code>2^(h+1) − 1</code> nodes</td></tr><tr><td>Balanced tree with n nodes</td><td>height about <code>log₂ n</code></td></tr><tr><td>Skewed tree (a chain)</td><td>height <code>n − 1</code></td></tr></table><div class="info-card idea"><h3>⚠️ LeetCode counts nodes</h3><p>"Maximum Depth of Binary Tree" (104) counts the <strong>nodes</strong> on the longest path, so a single node has depth <strong>1</strong>. Here, height counts <strong>edges</strong>, so a single node has height 0. Same tree, same idea, different counting: <code>LeetCode depth = height + 1</code>.</p></div></section>
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#concepts">back to all concepts</a></footer>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/concepts.js"></script>
+</body>
+</html>

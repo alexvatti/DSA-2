@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · Level order (BFS)</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#concepts">Concepts</a> › BFS (queue)</p>
+    <h1>🌳 Level order (BFS)</h1>
+    <p class="subtitle">Visit the tree level by level with a queue.</p>
+  </header>
+  <section class="card"><h2>🌊 Breadth-first: one level at a time</h2><p>DFS goes deep first. <strong>BFS</strong> visits all nodes at depth 0, then depth 1, then depth 2. A <strong>queue</strong> (first in, first out) makes that happen: take a node from the front, add its children to the back. The children of earlier nodes are always in front of the children of later nodes, so levels stay in order.</p><div class="info-cards"><div class="info-card when"><h3>✅ Use BFS when</h3><p>The question is about <strong>levels</strong>: level order, right-side view, minimum depth (stop at the first leaf), zigzag.</p></div><div class="info-card idea"><h3>💡 The trick</h3><p>At the start of each round, <code>len(queue)</code> is exactly the size of the current level. Process that many nodes.</p></div><div class="info-card spot"><h3>💰 Cost</h3><p>Time <code>O(n)</code>. Space <code>O(w)</code>, where w is the widest level.</p></div></div><details class="code-block" open><summary>Python</summary><pre><code data-py>from collections import deque
+
+def levelOrder(root):
+    if not root:
+        return []
+    result, queue = [], deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):          # exactly one level
+            node = queue.popleft()           # take from the FRONT
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)      # add to the BACK
+            if node.right:
+                queue.append(node.right)
+        result.append(level)
+    return result</code></pre></details></section><section class="card"><h2>👀 Watch the queue</h2><p>The queue is shown with the front on the left. Green nodes have been taken out and visited. Each finished level is added to the result.</p><div class="controls"><label>root (level order, null = missing): <input type="text" id="bf-input" value="3,9,20,null,null,15,7" /></label><button class="btn primary" data-action="load" data-vis="bf">Load</button><button class="btn" data-action="prev" data-vis="bf">◀ Prev</button><button class="btn" data-action="play" data-vis="bf">▶ Play</button><button class="btn" data-action="next" data-vis="bf">Next ▶</button><button class="btn" data-action="reset" data-vis="bf">⟲ Reset</button></div>
+    <div class="sec-label">🌳 Tree</div><div class="stage tree-stage" id="bf-tree"></div>
+    <div class="sec-label" id="bf-stacktitle">📬 queue (front on the left)</div><div class="stackbox" id="bf-stack"></div>
+    <div class="log" id="bf-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="bf-res"></div></section>
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#concepts">back to all concepts</a></footer>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/concepts.js"></script>
+</body>
+</html>

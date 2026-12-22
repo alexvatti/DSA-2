@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 96 Unique Binary Search Trees</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 96</p>
+    <h1>🌳 Unique Binary Search Trees</h1>
+    <p class="subtitle">LeetCode 96 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-nt">
+    <h2>96 · Unique Binary Search Trees <span class="badge same">🌳 Counting with dynamic programming</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/unique-binary-search-trees/" target="_blank" rel="noopener">🔗 LeetCode 96</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">How many structurally different BSTs can store the values <code>1…n</code>? Try each value as the <strong>root</strong>: the smaller values form the left subtree, the bigger ones the right. The counts <strong>multiply</strong>.</p>
+    <ol class="steps"><li><code>dp[k]</code> = number of BSTs with <code>k</code> nodes. <code>dp[0] = dp[1] = 1</code>.</li><li>For a size <code>nodes</code>, try every root <code>1…nodes</code>.</li><li>Root <code>r</code> leaves <code>r-1</code> nodes for the left and <code>nodes-r</code> for the right: add <code>dp[r-1] * dp[nodes-r]</code>.</li><li>The answer is <code>dp[n]</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def numTrees(self, n: int) -&gt; int:
+        dp = [0] * (n + 1)
+        dp[0] = dp[1] = 1                            # empty tree and single node: one shape each
+        for nodes in range(2, n + 1):
+            for root in range(1, nodes + 1):
+                left = dp[root - 1]                  # shapes of the left subtree
+                right = dp[nodes - root]             # shapes of the right subtree
+                dp[nodes] += left * right
+        return dp[n]</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why multiply, and the Catalan numbers</summary>
+      <div class="inner"><p>For a fixed root, every left shape can be combined with every right shape, so the choices <strong>multiply</strong>. Different roots give different trees, so those totals <strong>add</strong>.</p><p>Only the <em>number</em> of nodes matters, not the actual values, because any sorted set of size <code>k</code> has the same shapes. The sequence 1, 1, 2, 5, 14, 42… is the <strong>Catalan numbers</strong>. Time <code>O(n²)</code>, space <code>O(n)</code>. Problem 95 builds the trees themselves.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>n = 3</code> → Output: <code>5</code></p><p>Five different shapes with 3 nodes.</p><button class="btn primary" data-action="example" data-vis="nt" data-input="3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>n = 1</code> → Output: <code>1</code></p><p>One node, one shape.</p><button class="btn primary" data-action="example" data-vis="nt" data-input="1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>n (1 to 9):
+        <input type="number" id="nt-input" value="3" min="1" max="9" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="nt">Load</button>
+      <button class="btn" data-action="prev" data-vis="nt">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="nt">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="nt">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="nt">⟲ Reset</button>
+    </div>
+    <div class="strip" id="nt-strip"></div>
+    <div class="legend">dp array: green = computed · yellow = the size being filled in · ? = not yet</div>
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="nt-tree"></div>
+    <div class="sec-label" id="nt-stacktitle">🧮 sum for this size</div>
+    <div class="stackbox" id="nt-stack"></div>
+    <div class="log" id="nt-log"></div>
+    <div class="sec-label">📤 answer</div>
+    <div class="found" id="nt-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="096-unique-bsts.js"></script>
+</body>
+</html>

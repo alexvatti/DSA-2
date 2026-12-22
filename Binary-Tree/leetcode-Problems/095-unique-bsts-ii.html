@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 95 Unique Binary Search Trees II</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 95</p>
+    <h1>🌳 Unique Binary Search Trees II</h1>
+    <p class="subtitle">LeetCode 95 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-ut">
+    <h2>95 · Unique Binary Search Trees II <span class="badge ends">🌳 Divide and conquer · build every tree</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/unique-binary-search-trees-ii/" target="_blank" rel="noopener">🔗 LeetCode 95</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Return <strong>all</strong> structurally different BSTs that store <code>1…n</code>. Same idea as 96, but build the trees instead of counting: for each root, combine <strong>every</strong> possible left subtree with <strong>every</strong> possible right subtree.</p>
+    <ol class="steps"><li><code>gen(lo, hi)</code> returns the list of all BSTs using the values <code>lo…hi</code>.</li><li>Empty range → the only option is <code>None</code>, so return <code>[None]</code>.</li><li>For each root value <code>r</code>: get all left trees <code>gen(lo, r-1)</code> and all right trees <code>gen(r+1, hi)</code>.</li><li>For every (left, right) pair create <code>TreeNode(r, left, right)</code>. Return the list. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def generateTrees(self, n: int) -&gt; List[Optional[TreeNode]]:
+        def gen(lo, hi):
+            if lo &gt; hi:
+                return [None]                        # one option: the empty tree
+            trees = []
+            for root_val in range(lo, hi + 1):
+                for left in gen(lo, root_val - 1):   # every left subtree
+                    for right in gen(root_val + 1, hi):   # every right subtree
+                        trees.append(TreeNode(root_val, left, right))
+            return trees
+
+        return gen(1, n)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why [None] and not []</summary>
+      <div class="inner"><p>An empty range has exactly <strong>one</strong> way to be a subtree: no node at all. Returning <code>[None]</code> (one option) lets the loops run once. Returning <code>[]</code> (zero options) would make the loops skip and lose every tree with a missing child.</p><p>The number of trees is the Catalan number (5 for n = 3, 14 for n = 4), so the work grows very quickly. Shared subtrees are reused between answers, not copied. The page limits n to 4.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>n = 3</code> → Output: <code>[[1,null,2,null,3],[1,null,3,2],[2,1,3],[3,1,null,null,2],[3,2,null,1]]</code></p><p>Five trees (any order is accepted).</p><button class="btn primary" data-action="example" data-vis="ut" data-input="3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>n = 1</code> → Output: <code>[[1]]</code></p><p>One tree.</p><button class="btn primary" data-action="example" data-vis="ut" data-input="1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>n (1 to 4):
+        <input type="number" id="ut-input" value="3" min="1" max="4" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="ut">Load</button>
+      <button class="btn" data-action="prev" data-vis="ut">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="ut">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="ut">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="ut">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="ut-tree"></div>
+    <div class="sec-label" id="ut-stacktitle">📚 Call stack: gen(lo, hi)</div>
+    <div class="stackbox" id="ut-stack"></div>
+    <div class="log" id="ut-log"></div>
+    <div class="sec-label">📤 trees returned (level order)</div>
+    <div class="found" id="ut-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="095-unique-bsts-ii.js"></script>
+</body>
+</html>

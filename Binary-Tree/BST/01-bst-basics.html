@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · Binary search tree basics</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#concepts">Concepts</a> › BST</p>
+    <h1>🌳 Binary search tree basics</h1>
+    <p class="subtitle">Left < node < right. Search, insert, and why inorder is sorted.</p>
+  </header>
+  <section class="card"><h2>🔎 The BST rule</h2><p>A <strong>binary search tree</strong> keeps one rule at <em>every</em> node: <strong>everything in the left subtree is smaller, everything in the right subtree is bigger</strong>. So each comparison throws away one whole side, like binary search.</p><div class="info-cards"><div class="info-card when"><h3>🔍 Search</h3><p>Compare with the node: smaller → go left, bigger → go right, equal → found, <code>None</code> → not there.</p></div><div class="info-card idea"><h3>➕ Insert</h3><p>Search for the value. The first <code>None</code> you reach is exactly where the new node goes.</p></div><div class="info-card spot"><h3>📈 Inorder = sorted</h3><p>Left, node, right visits a BST in increasing order. This is why BSTs matter.</p></div></div><details class="code-block" open><summary>Python</summary><pre><code data-py>def search(node, target):
+    if not node or node.val == target:
+        return node                                   # found it, or None
+    if target &lt; node.val:
+        return search(node.left, target)              # only ONE side
+    return search(node.right, target)
+
+def insert(node, val):
+    if not node:
+        return TreeNode(val)                          # empty spot: create here
+    if val &lt; node.val:
+        node.left = insert(node.left, val)
+    elif val &gt; node.val:
+        node.right = insert(node.right, val)
+    return node</code></pre></details><p><strong>Cost:</strong> both take <code>O(h)</code>, the height. A balanced BST has <code>h ≈ log₂ n</code>. If you insert sorted values one by one you get a chain, <code>h = n</code>, as slow as a list. That is why "Convert Sorted Array to BST" (108) picks the middle.</p></section><section class="card"><h2>👀 Search, insert, inorder</h2><p>The tree <strong>keeps your inserts</strong> until you press Load again. Type a value, then press Search or Insert. Inorder shows the sorted order.</p><div class="controls"><label>BST (level order): <input type="text" id="bs-input" value="8,3,10,1,6,null,14,null,null,4,7,13" /></label><button class="btn primary" data-action="load" data-vis="bs">Load</button></div><div class="controls"><label>value: <input type="number" id="bs-x" value="6" /></label><button class="btn" data-op="search">🔍 Search</button><button class="btn" data-op="insert">➕ Insert</button><button class="btn" data-op="inorder">↔️ Inorder</button><button class="btn" data-action="prev" data-vis="bs">◀ Prev</button><button class="btn" data-action="play" data-vis="bs">▶ Play</button><button class="btn" data-action="next" data-vis="bs">Next ▶</button></div><div class="sec-label">🌳 Tree</div><div class="stage tree-stage" id="bs-tree"></div><div class="sec-label" id="bs-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div><div class="stackbox" id="bs-stack"></div><div class="log" id="bs-log"></div><div class="sec-label">📤 result</div><div class="found" id="bs-res"></div></section>
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#concepts">back to all concepts</a></footer>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/concepts.js"></script>
+</body>
+</html>

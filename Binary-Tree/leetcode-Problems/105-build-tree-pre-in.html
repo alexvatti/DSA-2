@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 105 Construct Binary Tree from Preorder and Inorder</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 105</p>
+    <h1>🌳 Construct Binary Tree from Preorder and Inorder</h1>
+    <p class="subtitle">LeetCode 105 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-cp">
+    <h2>105 · Construct Binary Tree from Preorder and Inorder Traversal <span class="badge ends">🌳 Preorder gives the root, inorder splits the sides</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank" rel="noopener">🔗 LeetCode 105</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Rebuild the tree from its <strong>preorder</strong> and <strong>inorder</strong> lists (values are unique). The first preorder value is the root. Its position in the inorder list splits the rest into the <strong>left part</strong> and the <strong>right part</strong>.</p>
+    <ol class="steps"><li>Make a dictionary <code>index</code>: value → position in <code>inorder</code>.</li><li><code>build(lo, hi)</code> works on a range of the inorder list. Empty range → <code>None</code>.</li><li>The next unused preorder value is the root. Find its inorder position <code>mid</code>.</li><li>Build the <strong>left</strong> side from <code>lo..mid-1</code>, then the <strong>right</strong> side from <code>mid+1..hi</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def buildTree(self, preorder: List[int], inorder: List[int]) -&gt; Optional[TreeNode]:
+        index = {v: i for i, v in enumerate(inorder)}   # value -&gt; position in inorder
+        pre = iter(preorder)                            # hands out preorder values one by one
+
+        def build(lo, hi):
+            if lo &gt; hi:
+                return None
+            root = TreeNode(next(pre))                  # next preorder value = root
+            mid = index[root.val]
+            root.left = build(lo, mid - 1)              # left FIRST: preorder is node, left, right
+            root.right = build(mid + 1, hi)
+            return root
+
+        return build(0, len(inorder) - 1)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why left before right, and why the dictionary</summary>
+      <div class="inner"><p>Preorder is <em>node, left subtree, right subtree</em>, so after taking the root the next values belong to the left subtree, then the right. That is why the left side must be built first: it uses up its preorder values before the right side starts.</p><p>The dictionary gives each inorder position in <code>O(1)</code>; scanning the list each time would make it <code>O(n²)</code>. Total <code>O(n)</code> time and space.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]</code> → Output: <code>[3,9,20,null,null,15,7]</code></p><p>3 is the root; 9 is left of it in inorder, 15 20 7 are right.</p><button class="btn primary" data-action="example" data-vis="cp" data-input="3,9,20,15,7" data-input2="9,3,15,20,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>preorder = [-1], inorder = [-1]</code> → Output: <code>[-1]</code></p><p>A single node.</p><button class="btn primary" data-action="example" data-vis="cp" data-input="-1" data-input2="-1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>preorder:
+        <input type="text" id="cp-input" value="3, 9, 20, 15, 7" />
+      </label>
+      <label>inorder:
+        <input type="text" id="cp-input2" value="9, 3, 15, 20, 7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="cp">Load</button>
+      <button class="btn" data-action="prev" data-vis="cp">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="cp">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="cp">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="cp">⟲ Reset</button>
+    </div>
+    <div class="strip" id="cp-strip"></div>
+    <div class="legend">preorder: green = already used as a root · yellow = the next root</div>
+    <div class="strip" id="cp-strip2"></div>
+    <div class="legend">inorder: green = the current range lo…hi · yellow = where the root sits (mid) · faded = outside</div>
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="cp-tree"></div>
+    <div class="sec-label" id="cp-stacktitle">📚 Call stack: build(lo, hi) on the inorder list</div>
+    <div class="stackbox" id="cp-stack"></div>
+    <div class="log" id="cp-log"></div>
+    <div class="sec-label">📤 tree built (level order)</div>
+    <div class="found" id="cp-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="105-build-tree-pre-in.js"></script>
+</body>
+</html>

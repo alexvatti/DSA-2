@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree — Home</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>🌳 Binary Tree</h1>
+    <p class="subtitle">Start here. Learn the concepts, then pick a LeetCode problem. Every page is its own file.</p>
+  </header>
+
+  <section class="intro card">
+    <h2>🤔 When do we reach for a binary tree?</h2>
+    <p>A binary tree stores data in <strong>levels</strong>: one root on top, and every node has at most a <strong>left</strong> and a <strong>right</strong> child. Almost every tree problem is solved the same way: <strong>one recursive function</strong> that handles <code>None</code>, asks the left subtree, asks the right subtree, and combines the answers.</p>
+    <div class="info-cards">
+      <div class="info-card when">
+        <h3>✅ When to use it</h3>
+        <ul>
+          <li>Data with a <strong>hierarchy</strong>: folders, org charts, menus</li>
+          <li><strong>Sorted data</strong> with fast search: a BST</li>
+          <li>Decisions that split in two: yes / no trees, game moves</li>
+          <li>Expressions, parsers, priority queues (a heap is a tree)</li>
+        </ul>
+      </div>
+      <div class="info-card idea">
+        <h3>💡 Key idea</h3>
+        <p>Every node is the root of a smaller tree. Solve it for <strong>None</strong> (base case), trust the answer for the left and right subtrees, then <strong>combine</strong> them with the current node. The call stack does the walking for you.</p>
+      </div>
+      <div class="info-card spot">
+        <h3>🔍 How to spot it</h3>
+        <p>Words like <strong>"root"</strong>, <strong>"depth"</strong>, <strong>"path"</strong>, <strong>"subtree"</strong>, <strong>"level"</strong>, <strong>"ancestor"</strong>, <strong>"leaf"</strong>. The input is a <code>TreeNode</code>, usually shown as <code>[3,9,20,null,null,15,7]</code>.</p>
+      </div>
+    </div>
+    <div class="style-grid">
+      <div class="style-box">
+        <h3>🔁 DFS: go deep (recursion)</h3>
+        <p>Finish one whole branch before the next. Uses the call stack.</p>
+        <div class="mini-demo"><span class="mini-cell">1</span><span class="mini-cell">2</span><span class="mini-cell">4</span><span class="mini-cell">5</span><span class="mini-cell">3</span>
+          <div class="mini-arrows same"><span class="mini-arrow slow">▲ preorder walk</span></div></div>
+        <p class="use-case">Depth, paths, balanced, same tree, invert, path sum</p>
+      </div>
+      <div class="style-box">
+        <h3>🌊 BFS: level by level (queue)</h3>
+        <p>Visit every node of one level, then the next level.</p>
+        <div class="mini-demo"><span class="mini-cell">1</span><span class="mini-cell">2</span><span class="mini-cell">3</span><span class="mini-cell">4</span><span class="mini-cell">5</span>
+          <div class="mini-arrows same"><span class="mini-arrow slow">▲ level order</span></div></div>
+        <p class="use-case">Level order, right-side view, shortest depth</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="problems">🧩 Problems</button>
+    <button class="tab" data-tab="concepts">📚 Concepts</button>
+  </nav>
+
+  <section class="panel active card" id="panel-problems">
+    <h2>🧩 LeetCode problems</h2>
+    <p class="desc">One page per problem: steps, Python code, LeetCode examples and a visualizer with the call stack. <strong>Suggested order:</strong> 144 → 94 → 145 (the three walks), then 104 → 111 → 110 (return a value), 226 → 100 → 101 (compare and change), 112 → 257 (carry state down), and 108 (build a tree). <strong>Medium set:</strong> levels 102 → 107 → 103, BST 98 → 99 → 96 → 95, build a tree 105 → 106 → 109, paths 129 → 113, rewiring 114 → 116 → 117.</p>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Find a problem: number, name or pattern…" />
+      <button class="chip on" data-diff="all">All</button>
+      <button class="chip" data-diff="easy">Easy</button>
+      <button class="chip" data-diff="medium">Medium</button>
+      <button class="chip" data-diff="hard">Hard</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="plist"></div>
+    <div class="howto">
+      <strong>➕ Adding a problem</strong>
+      <ol>
+        <li>Copy a problem <code>.html</code> and its <code>.js</code> from <code>leetcode-Problems/</code>, rename both, edit the text and the builder.</li>
+        <li>Add one line to <code>PROBLEMS</code> in <code>assets/data.js</code>.</li>
+        <li>It appears here, in the search, and in the prev / next links automatically.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel card" id="panel-concepts">
+    <h2>📚 Binary tree concepts</h2>
+    <p class="desc">Read these in order if you are new. Each concept has its own page with pictures, code and a step-by-step visualizer.</p>
+    <div id="clist"></div>
+  </section>
+
+  <footer class="site-footer">Binary Tree series · concepts and problems are separate files linked from this page</footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>

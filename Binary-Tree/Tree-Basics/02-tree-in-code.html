@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · A tree in code</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#concepts">Concepts</a> › Tree Basics</p>
+    <h1>🌳 A tree in code</h1>
+    <p class="subtitle">TreeNode, None, and how LeetCode's level-order list becomes a tree.</p>
+  </header>
+  <section class="card"><h2>🧱 The TreeNode class</h2><p>Every node stores a value and two links. A link points to another node, or is <code>None</code> when the child is missing. The whole tree is just its <strong>root</strong> node; an empty tree is <code>root = None</code>.</p><details class="code-block" open><summary>Python</summary><pre><code data-py>class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left      # another TreeNode, or None
+        self.right = right
+
+#      3
+#     / \
+#    9   20
+#       /  \
+#      15   7
+root = TreeNode(3)
+root.left = TreeNode(9)
+root.right = TreeNode(20, TreeNode(15), TreeNode(7))</code></pre></details><div class="info-cards"><div class="info-card when"><h3>✅ Leaf check</h3><p><code>not node.left and not node.right</code> means a leaf.</p></div><div class="info-card idea"><h3>💡 Empty tree</h3><p><code>root is None</code>. Every solution starts by handling it.</p></div><div class="info-card spot"><h3>🔍 Reaching nodes</h3><p><code>root.right.left.val</code> follows links. If a link is <code>None</code> this crashes, so always check first.</p></div></div></section><section class="card"><h2>📋 LeetCode's list format</h2><p>LeetCode shows a tree as a list in <strong>level order</strong> (top to bottom, left to right) with <code>null</code> for a missing child, for example <code>[3,9,20,null,null,15,7]</code>. To read it: the first value is the root. Then take nodes from a <strong>queue</strong>, and give each one the next two values as its left and right child. Press Next to watch it.</p><div class="controls"><label>root (level order, null = missing): <input type="text" id="bd-input" value="3,9,20,null,null,15,7" /></label><button class="btn primary" data-action="load" data-vis="bd">Load</button><button class="btn" data-action="prev" data-vis="bd">◀ Prev</button><button class="btn" data-action="play" data-vis="bd">▶ Play</button><button class="btn" data-action="next" data-vis="bd">Next ▶</button><button class="btn" data-action="reset" data-vis="bd">⟲ Reset</button></div>
+    <div class="sec-label">🌳 Tree</div><div class="stage tree-stage" id="bd-tree"></div>
+    <div class="sec-label" id="bd-stacktitle">📬 queue (front on the left)</div><div class="stackbox" id="bd-stack"></div>
+    <div class="log" id="bd-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="bd-res"></div></section>
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#concepts">back to all concepts</a></footer>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/concepts.js"></script>
+</body>
+</html>

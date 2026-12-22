@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 99 Recover Binary Search Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 99</p>
+    <h1>🌳 Recover Binary Search Tree</h1>
+    <p class="subtitle">LeetCode 99 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-rb">
+    <h2>99 · Recover Binary Search Tree <span class="badge same">🌳 Inorder walk + swap two values</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/recover-binary-search-tree/" target="_blank" rel="noopener">🔗 LeetCode 99</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Two nodes of a BST had their <strong>values swapped by mistake</strong>. Fix the tree without changing its structure. An <strong>inorder</strong> walk of a BST must be increasing, so the swapped values show up as places where the order goes <em>down</em>.</p>
+    <ol class="steps"><li>Walk the tree inorder and remember the previous node, <code>prev</code>.</li><li>If <code>prev.val &gt; node.val</code>, the order dropped here. The <strong>first</strong> drop gives <code>first = prev</code>; every drop sets <code>second = node</code>.</li><li>After the walk, swap the two values: <code>first.val, second.val = second.val, first.val</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def recoverTree(self, root: Optional[TreeNode]) -&gt; None:
+        first = second = prev = None
+
+        def inorder(node):
+            nonlocal first, second, prev
+            if not node:
+                return
+            inorder(node.left)
+            if prev and prev.val &gt; node.val:         # order dropped here
+                if not first:
+                    first = prev                     # the bigger one that is too early
+                second = node                        # the smaller one that is too late
+            prev = node
+            inorder(node.right)
+
+        inorder(root)
+        first.val, second.val = second.val, first.val</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why one or two drops, and why swap values</summary>
+      <div class="inner"><p>Take the sorted list 1 2 3 4 and swap two values. If they are <strong>neighbours</strong> (1 3 2 4) there is one drop (3 &gt; 2). If they are <strong>far apart</strong> (1 4 3 2) there are two drops (4 &gt; 3 and 3 &gt; 2). In both cases <code>first</code> is the big value of the first drop and <code>second</code> is the small value of the last drop.</p><p>Swapping <em>values</em> is enough, no pointers move. Time <code>O(n)</code>, space <code>O(h)</code> (a Morris traversal can get <code>O(1)</code>).</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,3,null,null,2]</code> → Output: <code>[3,1,null,null,2]</code></p><p>3 cannot be the left child of 1. Swapping 1 and 3 makes it valid.</p><button class="btn primary" data-action="example" data-vis="rb" data-input="1,3,null,null,2">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [3,1,4,null,null,2]</code> → Output: <code>[2,1,4,null,null,3]</code></p><p>2 and 3 are swapped.</p><button class="btn primary" data-action="example" data-vis="rb" data-input="3,1,4,null,null,2">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="rb-input" value="3,1,4,null,null,2" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="rb">Load</button>
+      <button class="btn" data-action="prev" data-vis="rb">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="rb">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="rb">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="rb">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="rb-tree"></div>
+    <div class="sec-label" id="rb-stacktitle">🔎 variables</div>
+    <div class="stackbox" id="rb-stack"></div>
+    <div class="log" id="rb-log"></div>
+    <div class="sec-label">📤 fixed tree (level order)</div>
+    <div class="found" id="rb-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="099-recover-bst.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 110 Balanced Binary Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 110</p>
+    <h1>🌳 Balanced Binary Tree</h1>
+    <p class="subtitle">LeetCode 110 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-bl">
+    <h2>110 · Balanced Binary Tree <span class="badge same">🌳 DFS returns height, −1 = not balanced</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/balanced-binary-tree/" target="_blank" rel="noopener">🔗 LeetCode 110</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">A tree is <strong>balanced</strong> if at every node the heights of the left and right subtrees differ by at most 1. One DFS can compute heights <em>and</em> detect imbalance: return <code>-1</code> when something is wrong.</p>
+    <ol class="steps"><li><code>height(None)</code> is <code>0</code>.</li><li>Get the left height. If it is <code>-1</code>, stop and return <code>-1</code>.</li><li>Get the right height. If it is <code>-1</code>, return <code>-1</code>.</li><li>If <code>|left − right| &gt; 1</code> return <code>-1</code>; otherwise return <code>1 + max(left, right)</code>.</li><li>The tree is balanced if <code>height(root) != -1</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def isBalanced(self, root: Optional[TreeNode]) -&gt; bool:
+        def height(node):
+            if not node:
+                return 0
+            left = height(node.left)
+            if left == -1:               # left side already unbalanced
+                return -1
+            right = height(node.right)
+            if right == -1:
+                return -1
+            if abs(left - right) &gt; 1:    # unbalanced HERE
+                return -1
+            return 1 + max(left, right)
+
+        return height(root) != -1</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why return -1 instead of calling height() at every node?</summary>
+      <div class="inner"><p>The slow way calls <code>height()</code> on each node and compares, which recomputes the same heights again and again: <code>O(n²)</code> on a skewed tree. Here every node is visited once and the answer travels up with the height: <code>O(n)</code>.</p><p><code>-1</code> works as a "bad" flag because a real height is never negative. Once it appears, every caller above returns it immediately, so the search stops early.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [3,9,20,null,null,15,7]</code> → Output: <code>true</code></p><p>Every node has subtrees whose heights differ by at most 1.</p><button class="btn primary" data-action="example" data-vis="bl" data-input="3,9,20,null,null,15,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1,2,2,3,3,null,null,4,4]</code> → Output: <code>false</code></p><p>The left subtree of the root is 3 levels deep, the right one only 1.</p><button class="btn primary" data-action="example" data-vis="bl" data-input="1,2,2,3,3,null,null,4,4">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>root = []</code> → Output: <code>true</code></p><p>An empty tree is balanced.</p><button class="btn primary" data-action="example" data-vis="bl" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="bl-input" value="1,2,2,3,3,null,null,4,4" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="bl">Load</button>
+      <button class="btn" data-action="prev" data-vis="bl">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="bl">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="bl">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="bl">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="bl-tree"></div>
+    <div class="sec-label" id="bl-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="bl-stack"></div>
+    <div class="log" id="bl-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="bl-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="110-balanced-binary-tree.js"></script>
+</body>
+</html>

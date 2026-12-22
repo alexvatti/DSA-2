@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 102 Binary Tree Level Order Traversal</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 102</p>
+    <h1>🌳 Binary Tree Level Order Traversal</h1>
+    <p class="subtitle">LeetCode 102 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-lo">
+    <h2>102 · Binary Tree Level Order Traversal <span class="badge ends">🌊 BFS · one level per round</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/binary-tree-level-order-traversal/" target="_blank" rel="noopener">🔗 LeetCode 102</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Return the node values <strong>level by level</strong>, left to right. A <strong>queue</strong> does it: take a node from the front, add its children to the back. The size of the queue at the start of a round is the size of that level.</p>
+    <ol class="steps"><li>If the tree is empty return <code>[]</code>. Otherwise <code>queue = deque([root])</code>.</li><li>While the queue is not empty, start a new <code>level = []</code>.</li><li>Do exactly <code>len(queue)</code> times: <code>popleft()</code>, add the value to <code>level</code>, push the children to the back.</li><li>Append <code>level</code> to <code>result</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>from collections import deque
+
+class Solution:
+    def levelOrder(self, root: Optional[TreeNode]) -&gt; List[List[int]]:
+        if not root:
+            return []
+        result, queue = [], deque([root])
+        while queue:
+            level = []
+            for _ in range(len(queue)):          # exactly one level
+                node = queue.popleft()           # take from the FRONT
+                level.append(node.val)
+                if node.left:
+                    queue.append(node.left)      # add to the BACK
+                if node.right:
+                    queue.append(node.right)
+            result.append(level)
+        return result</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why len(queue) marks a level</summary>
+      <div class="inner"><p>When a round starts, the queue holds only the nodes of one level. Their children go to the back, behind them, so they wait for the next round. Freezing <code>len(queue)</code> before the inner loop is what separates the levels.</p><p>Time <code>O(n)</code>, space <code>O(w)</code> where <code>w</code> is the widest level.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [3,9,20,null,null,15,7]</code> → Output: <code>[[3],[9,20],[15,7]]</code></p><p>Three levels: the root, then 9 and 20, then 15 and 7.</p><button class="btn primary" data-action="example" data-vis="lo" data-input="3,9,20,null,null,15,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1]</code> → Output: <code>[[1]]</code></p><p>A single node is one level.</p><button class="btn primary" data-action="example" data-vis="lo" data-input="1">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>An empty tree has no levels.</p><button class="btn primary" data-action="example" data-vis="lo" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="lo-input" value="3,9,20,null,null,15,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="lo">Load</button>
+      <button class="btn" data-action="prev" data-vis="lo">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="lo">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="lo">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="lo">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="lo-tree"></div>
+    <div class="sec-label" id="lo-stacktitle">📬 queue (front on the left)</div>
+    <div class="stackbox" id="lo-stack"></div>
+    <div class="log" id="lo-log"></div>
+    <div class="sec-label">📤 levels</div>
+    <div class="found" id="lo-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="102-level-order.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · The recursion pattern</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#concepts">Concepts</a> › DFS (recursion)</p>
+    <h1>🌳 The recursion pattern</h1>
+    <p class="subtitle">Base case, ask the left, ask the right, combine. Watch the call stack.</p>
+  </header>
+  <section class="card"><h2>🔁 One pattern solves most tree problems</h2><p>A tree is made of smaller trees: every node is the root of its own subtree. So write <strong>one function</strong> that answers the question for "this tree" by asking the same question of the left and right subtrees.</p><details class="code-block" open><summary>Python</summary><pre><code data-py>def solve(node):
+    if not node:                         # 1. BASE CASE: the empty tree
+        return ...                       #    (0, True, [], None ... depends on the question)
+    left = solve(node.left)              # 2. ASK the left subtree
+    right = solve(node.right)            # 3. ASK the right subtree
+    return combine(node.val, left, right)   # 4. COMBINE their answers with this node</code></pre></details><div class="info-cards"><div class="info-card when"><h3>1️⃣ Base case</h3><p>What is the answer for <code>None</code>? Usually 0, True, or an empty list.</p></div><div class="info-card idea"><h3>2️⃣ Trust</h3><p>Assume <code>solve(node.left)</code> already gives the right answer for the left subtree. Do not trace it by hand.</p></div><div class="info-card spot"><h3>3️⃣ Combine</h3><p>How do the two answers and this node make the answer for the whole subtree? For size: <code>1 + left + right</code>.</p></div></div></section><section class="card"><h2>👀 Watch the call stack</h2><p>This example counts the nodes: <code>size(node) = 1 + size(left) + size(right)</code>. The <strong>call stack</strong> on the right of each step lists the calls that are waiting. A call finishes (turns green) only after both of its children have returned. The answer for each subtree is written under its node.</p><div class="controls"><label>root (level order, null = missing): <input type="text" id="rc-input" value="3,9,20,null,null,15,7" /></label><button class="btn primary" data-action="load" data-vis="rc">Load</button><button class="btn" data-action="prev" data-vis="rc">◀ Prev</button><button class="btn" data-action="play" data-vis="rc">▶ Play</button><button class="btn" data-action="next" data-vis="rc">Next ▶</button><button class="btn" data-action="reset" data-vis="rc">⟲ Reset</button></div>
+    <div class="sec-label">🌳 Tree</div><div class="stage tree-stage" id="rc-tree"></div>
+    <div class="sec-label" id="rc-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div><div class="stackbox" id="rc-stack"></div>
+    <div class="log" id="rc-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="rc-res"></div></section><section class="card"><h2>💰 Cost and variations</h2><table class="tbl"><tr><th>Question</th><th>None gives</th><th>Combine</th></tr><tr><td>Count nodes</td><td>0</td><td><code>1 + left + right</code></td></tr><tr><td>Height / max depth</td><td>0</td><td><code>1 + max(left, right)</code></td></tr><tr><td>Sum of values</td><td>0</td><td><code>node.val + left + right</code></td></tr><tr><td>Is it balanced?</td><td>0 (height)</td><td>height, or -1 on failure</td></tr></table><p><strong>Time:</strong> every node is visited once, <code>O(n)</code>. <strong>Space:</strong> the call stack is as deep as the tree is tall, <code>O(h)</code>: about <code>log n</code> for a balanced tree, up to <code>n</code> for a chain.</p></section>
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#concepts">back to all concepts</a></footer>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/concepts.js"></script>
+</body>
+</html>

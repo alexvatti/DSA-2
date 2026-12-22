@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 101 Symmetric Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 101</p>
+    <h1>🌳 Symmetric Tree</h1>
+    <p class="subtitle">LeetCode 101 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-sy">
+    <h2>101 · Symmetric Tree <span class="badge same">🌳 DFS · compare mirror nodes</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/symmetric-tree/" target="_blank" rel="noopener">🔗 LeetCode 101</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">A tree is <strong>symmetric</strong> if its left subtree is a mirror image of its right subtree. Compare two nodes at a time: <strong>outer</strong> children together and <strong>inner</strong> children together.</p>
+    <ol class="steps"><li>Start by comparing <code>root.left</code> with <code>root.right</code>.</li><li>Both <code>None</code> → mirror (<code>True</code>). Only one <code>None</code> → <code>False</code>.</li><li>Values differ → <code>False</code>.</li><li>Otherwise: <code>a.left</code> vs <code>b.right</code> (outer pair) <strong>and</strong> <code>a.right</code> vs <code>b.left</code> (inner pair). 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def isSymmetric(self, root: Optional[TreeNode]) -&gt; bool:
+        def mirror(a, b):
+            if not a and not b:
+                return True
+            if not a or not b:
+                return False
+            return (a.val == b.val
+                    and mirror(a.left, b.right)      # outer pair
+                    and mirror(a.right, b.left))     # inner pair
+
+        return mirror(root.left, root.right) if root else True</code></pre>
+    </details>
+    <details class="why">
+      <summary>Same as "Same Tree", but crossed</summary>
+      <div class="inner"><p>Same Tree compares <code>left↔left</code> and <code>right↔right</code>. Symmetric compares <code>left↔right</code> and <code>right↔left</code>, because a mirror flips sides. Time <code>O(n)</code>, space <code>O(h)</code>.</p><p>Iterative idea: a queue of pairs, take two nodes out, compare them, and push their children in mirror order.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,2,2,3,4,4,3]</code> → Output: <code>true</code></p><p>The left side 2(3,4) mirrors the right side 2(4,3).</p><button class="btn primary" data-action="example" data-vis="sy" data-input="1,2,2,3,4,4,3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1,2,2,null,3,null,3]</code> → Output: <code>false</code></p><p>Both 2s have their child on the same side (right), so they are not mirrors.</p><button class="btn primary" data-action="example" data-vis="sy" data-input="1,2,2,null,3,null,3">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="sy-input" value="1,2,2,3,4,4,3" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="sy">Load</button>
+      <button class="btn" data-action="prev" data-vis="sy">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="sy">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="sy">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="sy">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="sy-tree"></div>
+    <div class="sec-label" id="sy-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="sy-stack"></div>
+    <div class="log" id="sy-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="sy-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="101-symmetric-tree.js"></script>
+</body>
+</html>

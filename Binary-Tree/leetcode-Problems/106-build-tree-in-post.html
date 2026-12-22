@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 106 Construct Binary Tree from Inorder and Postorder</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 106</p>
+    <h1>🌳 Construct Binary Tree from Inorder and Postorder</h1>
+    <p class="subtitle">LeetCode 106 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-ci">
+    <h2>106 · Construct Binary Tree from Inorder and Postorder Traversal <span class="badge ends">🌳 Postorder gives the root (from the end)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/" target="_blank" rel="noopener">🔗 LeetCode 106</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Same idea as 105, but with <strong>postorder</strong> (left, right, node). The <strong>last</strong> value is the root. Reading postorder backwards gives <em>node, right, left</em>, so build the <strong>right side first</strong>.</p>
+    <ol class="steps"><li>Make <code>index</code>: value → position in <code>inorder</code>.</li><li>Take the value from the <strong>end</strong> of <code>postorder</code>: that is the root of the current range.</li><li>Find <code>mid</code> in inorder. Build the <strong>right</strong> side from <code>mid+1..hi</code> first.</li><li>Then build the <strong>left</strong> side from <code>lo..mid-1</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def buildTree(self, inorder: List[int], postorder: List[int]) -&gt; Optional[TreeNode]:
+        index = {v: i for i, v in enumerate(inorder)}   # value -&gt; position in inorder
+
+        def build(lo, hi):
+            if lo &gt; hi:
+                return None
+            root = TreeNode(postorder.pop())            # take from the END
+            mid = index[root.val]
+            root.right = build(mid + 1, hi)             # right FIRST: postorder reversed = node, right, left
+            root.left = build(lo, mid - 1)
+            return root
+
+        return build(0, len(inorder) - 1)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why right first?</summary>
+      <div class="inner"><p>Postorder is <em>left, right, node</em>. Read from the back it is <em>node, right, left</em>. After popping the root, the next values from the back belong to the right subtree, so the right side must be built before the left side. Building left first would give wrong answers.</p><p>Note: <code>postorder.pop()</code> changes the list, as in the common solution. Time <code>O(n)</code>, space <code>O(n)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>inorder = [9,3,15,20,7], postorder = [9,15,7,20,3]</code> → Output: <code>[3,9,20,null,null,15,7]</code></p><p>3 is last in postorder, so it is the root.</p><button class="btn primary" data-action="example" data-vis="ci" data-input="9,3,15,20,7" data-input2="9,15,7,20,3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>inorder = [-1], postorder = [-1]</code> → Output: <code>[-1]</code></p><p>A single node.</p><button class="btn primary" data-action="example" data-vis="ci" data-input="-1" data-input2="-1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>inorder:
+        <input type="text" id="ci-input" value="9, 3, 15, 20, 7" />
+      </label>
+      <label>postorder:
+        <input type="text" id="ci-input2" value="9, 15, 7, 20, 3" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="ci">Load</button>
+      <button class="btn" data-action="prev" data-vis="ci">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="ci">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="ci">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="ci">⟲ Reset</button>
+    </div>
+    <div class="strip" id="ci-strip"></div>
+    <div class="legend">inorder: green = the current range lo…hi · yellow = where the root sits (mid) · faded = outside</div>
+    <div class="strip" id="ci-strip2"></div>
+    <div class="legend">postorder (read from the right): green = already used · yellow = the next root</div>
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="ci-tree"></div>
+    <div class="sec-label" id="ci-stacktitle">📚 Call stack: build(lo, hi) on the inorder list</div>
+    <div class="stackbox" id="ci-stack"></div>
+    <div class="log" id="ci-log"></div>
+    <div class="sec-label">📤 tree built (level order)</div>
+    <div class="found" id="ci-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="106-build-tree-in-post.js"></script>
+</body>
+</html>

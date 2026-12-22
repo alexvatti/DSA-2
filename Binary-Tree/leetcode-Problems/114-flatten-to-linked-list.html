@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 114 Flatten Binary Tree to Linked List</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 114</p>
+    <h1>🌳 Flatten Binary Tree to Linked List</h1>
+    <p class="subtitle">LeetCode 114 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-fl">
+    <h2>114 · Flatten Binary Tree to Linked List <span class="badge same">🌳 In place · rewire the pointers</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/flatten-binary-tree-to-linked-list/" target="_blank" rel="noopener">🔗 LeetCode 114</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Flatten the tree <strong>in place</strong> into a "linked list" that follows <strong>preorder</strong>, using only the <code>right</code> pointers (every <code>left</code> becomes <code>None</code>).</p>
+    <ol class="steps"><li>Start at <code>node = root</code>.</li><li>If it has a left subtree, find the <strong>rightmost</strong> node of that left subtree.</li><li>Hook the old right subtree after it: <code>rightmost.right = node.right</code>.</li><li>Move the left subtree to the right: <code>node.right = node.left</code>, <code>node.left = None</code>. Then <code>node = node.right</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def flatten(self, root: Optional[TreeNode]) -&gt; None:
+        node = root
+        while node:
+            if node.left:
+                rightmost = node.left
+                while rightmost.right:               # last node of the left subtree
+                    rightmost = rightmost.right
+                rightmost.right = node.right         # old right side goes after it
+                node.right = node.left               # left side moves to the right
+                node.left = None
+            node = node.right</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why the rightmost node?</summary>
+      <div class="inner"><p>Preorder is: node, then the whole left subtree, then the whole right subtree. So the right subtree must come right after the <strong>last</strong> node of the left subtree in preorder, which is that subtree's rightmost node. Once it is hooked there, the left subtree can slide over to the right.</p><p>Time <code>O(n)</code> (each edge is walked a constant number of times), space <code>O(1)</code>. The picture changes shape after every step.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,2,5,3,4,null,6]</code> → Output: <code>[1,null,2,null,3,null,4,null,5,null,6]</code></p><p>The preorder 1 2 3 4 5 6 becomes a right-only chain.</p><button class="btn primary" data-action="example" data-vis="fl" data-input="1,2,5,3,4,null,6">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>Nothing to flatten.</p><button class="btn primary" data-action="example" data-vis="fl" data-input="">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>root = [0]</code> → Output: <code>[0]</code></p><p>A single node.</p><button class="btn primary" data-action="example" data-vis="fl" data-input="0">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="fl-input" value="1,2,5,3,4,null,6" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="fl">Load</button>
+      <button class="btn" data-action="prev" data-vis="fl">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="fl">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="fl">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="fl">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="fl-tree"></div>
+    <div class="sec-label" id="fl-stacktitle">🔎 pointers</div>
+    <div class="stackbox" id="fl-stack"></div>
+    <div class="log" id="fl-log"></div>
+    <div class="sec-label">📤 flattened tree (level order)</div>
+    <div class="found" id="fl-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="114-flatten-to-linked-list.js"></script>
+</body>
+</html>

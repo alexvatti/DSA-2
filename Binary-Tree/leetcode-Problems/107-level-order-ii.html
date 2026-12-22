@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 107 Binary Tree Level Order Traversal II</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 107</p>
+    <h1>🌳 Binary Tree Level Order Traversal II</h1>
+    <p class="subtitle">LeetCode 107 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-l2">
+    <h2>107 · Binary Tree Level Order Traversal II <span class="badge ends">🌊 BFS · levels bottom-up</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/binary-tree-level-order-traversal-ii/" target="_blank" rel="noopener">🔗 LeetCode 107</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Level order, but return the levels <strong>from the bottom up</strong>: the last level first, the root level last. Inside each level the order is still left to right.</p>
+    <ol class="steps"><li>Do the normal level-order loop.</li><li>Collect each level in <code>result</code> (top to bottom).</li><li>At the end return <code>result[::-1]</code>: the same levels in reverse order. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>from collections import deque
+
+class Solution:
+    def levelOrderBottom(self, root: Optional[TreeNode]) -&gt; List[List[int]]:
+        if not root:
+            return []
+        result, queue = [], deque([root])
+        while queue:
+            level = []
+            for _ in range(len(queue)):
+                node = queue.popleft()
+                level.append(node.val)
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+            result.append(level)
+        return result[::-1]                      # bottom level first</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why not build it bottom-up directly?</summary>
+      <div class="inner"><p>BFS can only start from the root, so it finds the top level first. Reversing the list of levels at the end costs <code>O(h)</code> (the number of levels). You could also use <code>result.insert(0, level)</code> or <code>deque.appendleft</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [3,9,20,null,null,15,7]</code> → Output: <code>[[15,7],[9,20],[3]]</code></p><p>Three levels: the root, then 9 and 20, then 15 and 7.</p><button class="btn primary" data-action="example" data-vis="l2" data-input="3,9,20,null,null,15,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1]</code> → Output: <code>[[1]]</code></p><p>A single node is one level.</p><button class="btn primary" data-action="example" data-vis="l2" data-input="1">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>An empty tree has no levels.</p><button class="btn primary" data-action="example" data-vis="l2" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="l2-input" value="3,9,20,null,null,15,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="l2">Load</button>
+      <button class="btn" data-action="prev" data-vis="l2">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="l2">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="l2">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="l2">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="l2-tree"></div>
+    <div class="sec-label" id="l2-stacktitle">📬 queue (front on the left)</div>
+    <div class="stackbox" id="l2-stack"></div>
+    <div class="log" id="l2-log"></div>
+    <div class="sec-label">📤 levels</div>
+    <div class="found" id="l2-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="107-level-order-ii.js"></script>
+</body>
+</html>

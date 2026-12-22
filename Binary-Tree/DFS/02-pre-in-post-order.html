@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · Preorder, inorder, postorder</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#concepts">Concepts</a> › DFS (recursion)</p>
+    <h1>🌳 Preorder, inorder, postorder</h1>
+    <p class="subtitle">The same walk, with the visit placed before, between, or after the two calls.</p>
+  </header>
+  <section class="card"><h2>🧭 Three orders, one function</h2><p>All three walks go left before right. The only difference is <strong>when the node is visited</strong>:</p><div class="info-cards"><div class="info-card when"><h3>⬆️ Preorder</h3><p>Visit the node <strong>first</strong>: node, left, right. Good for copying a tree.</p></div><div class="info-card idea"><h3>↔️ Inorder</h3><p>Visit <strong>between</strong> the calls: left, node, right. On a BST this gives sorted order.</p></div><div class="info-card spot"><h3>⬇️ Postorder</h3><p>Visit <strong>last</strong>: left, right, node. Children are done before the parent.</p></div></div><details class="code-block" open><summary>Python</summary><pre><code data-py>def dfs(node):
+    if not node:
+        return
+    # PREORDER : visit(node)   &lt;- here
+    dfs(node.left)
+    # INORDER  : visit(node)   &lt;- here
+    dfs(node.right)
+    # POSTORDER: visit(node)   &lt;- here</code></pre></details></section><section class="card"><h2>👀 Try all three</h2><p>Pick an order and press Play. The orange node is the one being <strong>visited</strong>; the result list grows in visit order. For <code>[1,2,3,4,5,6,7]</code>: preorder <code>1 2 4 5 3 6 7</code>, inorder <code>4 2 5 1 6 3 7</code>, postorder <code>4 5 2 6 7 3 1</code>.</p><div class="ctl-row"><button class="btn on" data-mode="pre">Preorder</button><button class="btn" data-mode="in">Inorder</button><button class="btn" data-mode="post">Postorder</button></div><div class="controls"><label>root (level order, null = missing): <input type="text" id="od-input" value="1,2,3,4,5,6,7" /></label><button class="btn primary" data-action="load" data-vis="od">Load</button><button class="btn" data-action="prev" data-vis="od">◀ Prev</button><button class="btn" data-action="play" data-vis="od">▶ Play</button><button class="btn" data-action="next" data-vis="od">Next ▶</button><button class="btn" data-action="reset" data-vis="od">⟲ Reset</button></div>
+    <div class="sec-label">🌳 Tree</div><div class="stage tree-stage" id="od-tree"></div>
+    <div class="sec-label" id="od-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div><div class="stackbox" id="od-stack"></div>
+    <div class="log" id="od-log"></div>
+    <div class="sec-label">📤 result</div><div class="found" id="od-res"></div></section>
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#concepts">back to all concepts</a></footer>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/concepts.js"></script>
+</body>
+</html>

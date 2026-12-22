@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 98 Validate Binary Search Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 98</p>
+    <h1>🌳 Validate Binary Search Tree</h1>
+    <p class="subtitle">LeetCode 98 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-vb">
+    <h2>98 · Validate Binary Search Tree <span class="badge same">🌳 DFS carries a (low, high) range down</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/validate-binary-search-tree/" target="_blank" rel="noopener">🔗 LeetCode 98</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Is every node <strong>bigger than everything on its left</strong> and <strong>smaller than everything on its right</strong>, not just than its children? Pass a <code>(low, high)</code> range down: each node must lie strictly inside it.</p>
+    <ol class="steps"><li>Start with the range <code>(-∞, +∞)</code>.</li><li><code>None</code> is valid (<code>True</code>).</li><li>If <code>node.val</code> is not strictly between <code>low</code> and <code>high</code> → <code>False</code>.</li><li>Left child gets <code>(low, node.val)</code>, right child gets <code>(node.val, high)</code>. Both must be valid. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def isValidBST(self, root: Optional[TreeNode]) -&gt; bool:
+        def valid(node, low, high):
+            if not node:
+                return True
+            if not (low &lt; node.val &lt; high):          # outside the allowed range
+                return False
+            return (valid(node.left, low, node.val)      # left: everything &lt; node.val
+                    and valid(node.right, node.val, high))   # right: everything &gt; node.val
+
+        return valid(root, float("-inf"), float("inf"))</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why comparing with the children is not enough</summary>
+      <div class="inner"><p>In <code>[5,1,4,null,null,3,6]</code> every node is fine compared with its own children (4 &lt; 6? 3 &lt; 4 yes), but <code>3</code> sits in the <em>right</em> subtree of <code>5</code> and 3 &lt; 5. The rule is about <strong>all</strong> ancestors, so the range narrows as you go down.</p><p>Alternative: an <strong>inorder</strong> walk must give strictly increasing values. Time <code>O(n)</code>, space <code>O(h)</code>. Duplicates are not allowed (strict inequality).</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [2,1,3]</code> → Output: <code>true</code></p><p>1 &lt; 2 &lt; 3.</p><button class="btn primary" data-action="example" data-vis="vb" data-input="2,1,3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [5,1,4,null,null,3,6]</code> → Output: <code>false</code></p><p>The root is 5 but its right child is 4.</p><button class="btn primary" data-action="example" data-vis="vb" data-input="5,1,4,null,null,3,6">▶ Try in visualizer</button></div><div class="ex"><h4>Extra (not from LeetCode)</h4><p>Input: <code>root = [8,3,10,1,6,null,14]</code> → Output: <code>true</code></p><p>A valid BST.</p><button class="btn primary" data-action="example" data-vis="vb" data-input="8,3,10,1,6,null,14">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="vb-input" value="5,1,4,null,null,3,6" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="vb">Load</button>
+      <button class="btn" data-action="prev" data-vis="vb">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="vb">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="vb">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="vb">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="vb-tree"></div>
+    <div class="sec-label" id="vb-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="vb-stack"></div>
+    <div class="log" id="vb-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="vb-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="098-validate-bst.js"></script>
+</body>
+</html>

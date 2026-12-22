@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 100 Same Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 100</p>
+    <h1>🌳 Same Tree</h1>
+    <p class="subtitle">LeetCode 100 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-st">
+    <h2>100 · Same Tree <span class="badge same">🌳 DFS on two trees at once</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/same-tree/" target="_blank" rel="noopener">🔗 LeetCode 100</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Decide if two trees have the <strong>same shape</strong> and the <strong>same values</strong>. Walk both trees together, one pair of nodes at a time.</p>
+    <ol class="steps"><li>Both nodes are <code>None</code> → same (<code>True</code>).</li><li>Only one is <code>None</code> → different (<code>False</code>).</li><li>Values differ → <code>False</code>.</li><li>Otherwise both the left pair <strong>and</strong> the right pair must be the same. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -&gt; bool:
+        if not p and not q:              # both empty
+            return True
+        if not p or not q:               # only one is empty
+            return False
+        if p.val != q.val:
+            return False
+        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why this short-circuits</summary>
+      <div class="inner"><p>Each call compares one position in both trees. <code>and</code> stops at the first <code>False</code>, so as soon as one pair differs the rest of the tree is skipped. Time <code>O(n)</code> (the smaller tree), space <code>O(h)</code>.</p><p>The order of the checks matters: handle <code>None</code> cases before touching <code>.val</code>, or you get an error on <code>None.val</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>p = [1,2,3], q = [1,2,3]</code> → Output: <code>true</code></p><p>Same shape, same values.</p><button class="btn primary" data-action="example" data-vis="st" data-input="1,2,3" data-input2="1,2,3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>p = [1,2], q = [1,null,2]</code> → Output: <code>false</code></p><p>Same values, different shape: 2 is a left child in p and a right child in q.</p><button class="btn primary" data-action="example" data-vis="st" data-input="1,2" data-input2="1,null,2">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>p = [1,2,1], q = [1,1,2]</code> → Output: <code>false</code></p><p>Same shape, but the values 2 and 1 are swapped.</p><button class="btn primary" data-action="example" data-vis="st" data-input="1,2,1" data-input2="1,1,2">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>p (level order):
+        <input type="text" id="st-input" value="1,2" />
+      </label>
+      <label>q (level order):
+        <input type="text" id="st-input2" value="1,null,2" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="st">Load</button>
+      <button class="btn" data-action="prev" data-vis="st">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="st">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="st">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="st">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="st-tree"></div>
+    <div class="sec-label" id="st-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="st-stack"></div>
+    <div class="log" id="st-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="st-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="100-same-tree.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 108 Sorted Array to Binary Search Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 108</p>
+    <h1>🌳 Sorted Array to Binary Search Tree</h1>
+    <p class="subtitle">LeetCode 108 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-sb">
+    <h2>108 · Convert Sorted Array to Binary Search Tree <span class="badge ends">🌳 Divide and conquer · build the tree</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" target="_blank" rel="noopener">🔗 LeetCode 108</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Turn a <strong>sorted</strong> array into a <strong>height-balanced BST</strong>. The middle element becomes the root, the left half builds the left subtree, the right half builds the right subtree.</p>
+    <ol class="steps"><li><code>build(lo, hi)</code> works on the part of the array from <code>lo</code> to <code>hi</code>.</li><li>If <code>lo &gt; hi</code> the range is empty: return <code>None</code>.</li><li><code>mid = (lo + hi) // 2</code>. Make a node from <code>nums[mid]</code>.</li><li><code>node.left = build(lo, mid-1)</code> and <code>node.right = build(mid+1, hi)</code>. Return the node. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def sortedArrayToBST(self, nums: List[int]) -&gt; Optional[TreeNode]:
+        def build(lo, hi):
+            if lo &gt; hi:                          # empty range
+                return None
+            mid = (lo + hi) // 2                 # the middle becomes the root
+            node = TreeNode(nums[mid])
+            node.left = build(lo, mid - 1)       # left half
+            node.right = build(mid + 1, hi)      # right half
+            return node
+
+        return build(0, len(nums) - 1)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why the middle? And why is it a valid BST?</summary>
+      <div class="inner"><p>Choosing the middle puts about half of the values on each side, so the two subtrees have almost the same size and the tree stays <strong>height-balanced</strong>: height about <code>log₂ n</code>.</p><p>It is a valid BST because the array is sorted: everything left of <code>mid</code> is smaller, everything right is bigger, and this holds again inside each half.</p><p>Time <code>O(n)</code> (each element becomes one node), extra space <code>O(log n)</code> for the recursion. Any middle choice is accepted: with an even range you may take the left or the right middle.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>nums = [-10,-3,0,5,9]</code> → Output: <code>[0,-3,9,-10,null,5]</code> (or any balanced BST)</p><p>0 is the middle, so it is the root. The page builds <code>[0,-10,5,null,-3,null,9]</code>, which is also valid.</p><button class="btn primary" data-action="example" data-vis="sb" data-input="-10,-3,0,5,9">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>nums = [1,3]</code> → Output: <code>[3,1]</code> (or <code>[1,null,3]</code>)</p><p>Either value can be the root of a two-node tree.</p><button class="btn primary" data-action="example" data-vis="sb" data-input="1,3">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>sorted nums (up to 12):
+        <input type="text" id="sb-input" value="-10,-3,0,5,9" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="sb">Load</button>
+      <button class="btn" data-action="prev" data-vis="sb">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="sb">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="sb">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="sb">⟲ Reset</button>
+    </div>
+    <div class="strip" id="sb-strip"></div>
+    <div class="legend">array: green = the current range lo…hi · yellow = mid (the next root) · faded = outside the range</div>
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="sb-tree"></div>
+    <div class="sec-label" id="sb-stacktitle">📚 Call stack: build(lo, hi)</div>
+    <div class="stackbox" id="sb-stack"></div>
+    <div class="log" id="sb-log"></div>
+    <div class="sec-label">📤 tree built (level order)</div>
+    <div class="found" id="sb-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="108-sorted-array-to-bst.js"></script>
+</body>
+</html>

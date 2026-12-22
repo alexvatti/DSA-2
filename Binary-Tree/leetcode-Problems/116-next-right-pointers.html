@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 116 Populating Next Right Pointers in Each Node</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 116</p>
+    <h1>🌳 Populating Next Right Pointers in Each Node</h1>
+    <p class="subtitle">LeetCode 116 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-n1">
+    <h2>116 · Populating Next Right Pointers in Each Node <span class="badge ends">🌊 Level by level using next pointers (O(1) space)</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node/" target="_blank" rel="noopener">🔗 LeetCode 116</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">In a <strong>perfect</strong> binary tree, set each node's <code>next</code> to the node on its right on the same level (the last one gets <code>None</code>). Use the <code>next</code> pointers you already made on one level to connect the level below, so no queue is needed.</p>
+    <ol class="steps"><li><code>leftmost</code> is the first node of the current level. Stop when it has no children.</li><li>Walk the level with <code>head</code>, using <code>head.next</code>.</li><li>Inside one parent: <code>head.left.next = head.right</code>.</li><li>Between parents: <code>head.right.next = head.next.left</code> (if <code>head.next</code> exists). Then go down: <code>leftmost = leftmost.left</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def connect(self, root: Optional[Node]) -&gt; Optional[Node]:
+        leftmost = root
+        while leftmost and leftmost.left:            # while there is a level below
+            head = leftmost
+            while head:                              # walk along this level
+                head.left.next = head.right          # inside one parent
+                if head.next:
+                    head.right.next = head.next.left # across two parents
+                head = head.next
+            leftmost = leftmost.left                 # go down one level
+        return root</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why this needs no queue</summary>
+      <div class="inner"><p>A queue would solve it (level order, link neighbours) with <code>O(n)</code> extra space. In a <strong>perfect</strong> tree, when you are on level <code>d</code> its <code>next</code> pointers are already set, so you can walk the level without a queue and use it to wire level <code>d+1</code>. Space <code>O(1)</code>, time <code>O(n)</code>.</p><p>The dashed arrows on the page are the <code>next</code> pointers. This version needs a <strong>perfect</strong> tree (every parent has two children, all leaves at the same depth); for any tree see 117.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,2,3,4,5,6,7]</code> → Output: <code>[1,#,2,3,#,4,5,6,7,#]</code></p><p>Each level is connected left to right; # marks the end of a level.</p><button class="btn primary" data-action="example" data-vis="n1" data-input="1,2,3,4,5,6,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>Nothing to connect.</p><button class="btn primary" data-action="example" data-vis="n1" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (a perfect tree, level order):
+        <input type="text" id="n1-input" value="1,2,3,4,5,6,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="n1">Load</button>
+      <button class="btn" data-action="prev" data-vis="n1">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="n1">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="n1">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="n1">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="n1-tree"></div>
+    <div class="sec-label" id="n1-stacktitle">🔎 pointers</div>
+    <div class="stackbox" id="n1-stack"></div>
+    <div class="log" id="n1-log"></div>
+    <div class="sec-label">📤 next pointers (level by level, # = end)</div>
+    <div class="found" id="n1-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="116-next-right-pointers.js"></script>
+</body>
+</html>

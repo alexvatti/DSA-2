@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 129 Sum Root to Leaf Numbers</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 129</p>
+    <h1>🌳 Sum Root to Leaf Numbers</h1>
+    <p class="subtitle">LeetCode 129 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-sr">
+    <h2>129 · Sum Root to Leaf Numbers <span class="badge same">🌳 DFS carries the number so far</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/sum-root-to-leaf-numbers/" target="_blank" rel="noopener">🔗 LeetCode 129</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Each root-to-leaf path forms a number (digits are the node values). Return the <strong>sum of all those numbers</strong>. Carry the number built so far down: <code>current = current * 10 + node.val</code>.</p>
+    <ol class="steps"><li><code>None</code> adds <code>0</code>.</li><li>Update the number: <code>current = current * 10 + node.val</code>.</li><li>At a <strong>leaf</strong> return <code>current</code>: one finished number.</li><li>Otherwise return <code>left sum + right sum</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def sumNumbers(self, root: Optional[TreeNode]) -&gt; int:
+        def dfs(node, current):
+            if not node:
+                return 0
+            current = current * 10 + node.val        # append this digit
+            if not node.left and not node.right:     # leaf: the number is complete
+                return current
+            return dfs(node.left, current) + dfs(node.right, current)
+
+        return dfs(root, 0)</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why multiply by 10</summary>
+      <div class="inner"><p>Going down one level adds one digit on the right: path 4 → 9 → 5 is 4, then 49, then 495. That is exactly <code>current * 10 + digit</code>. A node with one child is not a leaf, so its single child continues the number. Time <code>O(n)</code>, space <code>O(h)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,2,3]</code> → Output: <code>25</code></p><p>12 + 13 = 25.</p><button class="btn primary" data-action="example" data-vis="sr" data-input="1,2,3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [4,9,0,5,1]</code> → Output: <code>1026</code></p><p>495 + 491 + 40 = 1026.</p><button class="btn primary" data-action="example" data-vis="sr" data-input="4,9,0,5,1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="sr-input" value="4,9,0,5,1" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="sr">Load</button>
+      <button class="btn" data-action="prev" data-vis="sr">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="sr">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="sr">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="sr">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="sr-tree"></div>
+    <div class="sec-label" id="sr-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="sr-stack"></div>
+    <div class="log" id="sr-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="sr-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="129-sum-root-to-leaf.js"></script>
+</body>
+</html>

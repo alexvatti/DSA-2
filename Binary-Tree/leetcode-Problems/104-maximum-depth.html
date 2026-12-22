@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 104 Maximum Depth of Binary Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 104</p>
+    <h1>🌳 Maximum Depth of Binary Tree</h1>
+    <p class="subtitle">LeetCode 104 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-md">
+    <h2>104 · Maximum Depth of Binary Tree <span class="badge same">🌳 DFS returns a value</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" target="_blank" rel="noopener">🔗 LeetCode 104</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Return how many nodes are on the <strong>longest path</strong> from the root down to a leaf. Ask each node: "how deep is the tree below me?" and add 1 for yourself.</p>
+    <ol class="steps"><li>Base case: an empty tree (<code>None</code>) has depth <code>0</code>.</li><li>Ask the left subtree for its depth.</li><li>Ask the right subtree for its depth.</li><li>Return <code>1 + max(left, right)</code>: this node plus the deeper side. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -&gt; int:
+        if not root:                     # empty tree has depth 0
+            return 0
+        left = self.maxDepth(root.left)
+        right = self.maxDepth(root.right)
+        return 1 + max(left, right)      # this node + the deeper side</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why 1 + max(...), and a note on counting</summary>
+      <div class="inner"><p>The deepest path goes through either the left or the right subtree, so take the bigger one and add the current node. Each node is visited once: <code>O(n)</code> time, <code>O(h)</code> stack space.</p><p><strong>Counting note:</strong> LeetCode counts <em>nodes</em>, so a single node has depth 1. In the Tree Basics page, height counts <em>edges</em>, so the same tree has height 0. Same idea, different counting.</p><p>BFS alternative: do a level-order walk and count the levels.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [3,9,20,null,null,15,7]</code> → Output: <code>3</code></p><p>Longest path: 3 → 20 → 15 (3 nodes).</p><button class="btn primary" data-action="example" data-vis="md" data-input="3,9,20,null,null,15,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1,null,2]</code> → Output: <code>2</code></p><p>1 → 2.</p><button class="btn primary" data-action="example" data-vis="md" data-input="1,null,2">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="md-input" value="3,9,20,null,null,15,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="md">Load</button>
+      <button class="btn" data-action="prev" data-vis="md">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="md">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="md">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="md">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="md-tree"></div>
+    <div class="sec-label" id="md-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="md-stack"></div>
+    <div class="log" id="md-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="md-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="104-maximum-depth.js"></script>
+</body>
+</html>

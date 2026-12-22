@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 111 Minimum Depth of Binary Tree</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 111</p>
+    <h1>🌳 Minimum Depth of Binary Tree</h1>
+    <p class="subtitle">LeetCode 111 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-mn">
+    <h2>111 · Minimum Depth of Binary Tree <span class="badge same">🌳 DFS returns a value</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/minimum-depth-of-binary-tree/" target="_blank" rel="noopener">🔗 LeetCode 111</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Return the number of nodes on the <strong>shortest path from the root to a leaf</strong>. Careful: a node with only one child is <strong>not</strong> a leaf.</p>
+    <ol class="steps"><li>Base case: <code>None</code> gives <code>0</code>.</li><li>If there is <strong>no left child</strong>, only the right side can lead to a leaf: return <code>1 + minDepth(right)</code>.</li><li>If there is <strong>no right child</strong>, return <code>1 + minDepth(left)</code>.</li><li>Otherwise return <code>1 + min(left, right)</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def minDepth(self, root: Optional[TreeNode]) -&gt; int:
+        if not root:
+            return 0
+        if not root.left:                # only the right side can reach a leaf
+            return 1 + self.minDepth(root.right)
+        if not root.right:               # only the left side can reach a leaf
+            return 1 + self.minDepth(root.left)
+        return 1 + min(self.minDepth(root.left), self.minDepth(root.right))</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why not just 1 + min(left, right)?</summary>
+      <div class="inner"><p>For maxDepth a missing child gives 0 and it does not matter. For minDepth it does: a node with one child would see <code>min(0, something) = 0</code> and wrongly report depth 1, but that node is not a leaf. The path must continue through the child that exists.</p><p>Example: <code>[2,null,3,null,4,null,5,null,6]</code> is a chain, answer <code>5</code>, not 1.</p><p>BFS alternative: walk level by level and stop at the first leaf. It can finish early on wide trees. DFS is <code>O(n)</code> time, <code>O(h)</code> space.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [3,9,20,null,null,15,7]</code> → Output: <code>2</code></p><p>Shortest path: 3 → 9 (9 is a leaf).</p><button class="btn primary" data-action="example" data-vis="mn" data-input="3,9,20,null,null,15,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [2,null,3,null,4,null,5,null,6]</code> → Output: <code>5</code></p><p>A chain: every node has only a right child, so the only leaf is 6.</p><button class="btn primary" data-action="example" data-vis="mn" data-input="2,null,3,null,4,null,5,null,6">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="mn-input" value="3,9,20,null,null,15,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="mn">Load</button>
+      <button class="btn" data-action="prev" data-vis="mn">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="mn">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="mn">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="mn">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="mn-tree"></div>
+    <div class="sec-label" id="mn-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="mn-stack"></div>
+    <div class="log" id="mn-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="mn-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="111-minimum-depth.js"></script>
+</body>
+</html>

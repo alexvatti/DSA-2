@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 94 Binary Tree Inorder Traversal</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 94</p>
+    <h1>🌳 Binary Tree Inorder Traversal</h1>
+    <p class="subtitle">LeetCode 94 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-io">
+    <h2>94 · Binary Tree Inorder Traversal <span class="badge same">🌳 DFS · left → node → right</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/binary-tree-inorder-traversal/" target="_blank" rel="noopener">🔗 LeetCode 94</a>
+      <span class="diff easy">Easy</span>
+    </p>
+    <p class="desc">Go <strong>left first</strong>, visit the node <strong>in the middle</strong>, then go right. Order: <strong>left → root → right</strong>.</p>
+    <ol class="steps"><li>If the node is <code>None</code>, stop.</li><li>Recurse into <code>node.left</code> (finish the whole left side).</li><li><strong>Visit</strong> the node: append its value.</li><li>Recurse into <code>node.right</code>. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>class Solution:
+    def inorderTraversal(self, root: Optional[TreeNode]) -&gt; List[int]:
+        result = []
+
+        def dfs(node):
+            if not node:
+                return
+            dfs(node.left)
+            result.append(node.val)      # visit BETWEEN the two calls
+            dfs(node.right)
+
+        dfs(root)
+        return result</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why inorder matters, and the iterative version</summary>
+      <div class="inner"><p>On a <strong>binary search tree</strong> inorder visits the values in <strong>sorted order</strong> (see the BST concept). Time <code>O(n)</code>, space <code>O(h)</code>.</p><p><strong>Iterative:</strong> go as far left as possible while pushing nodes, pop one and visit it, then move to its right child.</p><pre><code data-py>stack, result, node = [], [], root
+while node or stack:
+    while node:
+        stack.append(node)
+        node = node.left          # go left as far as possible
+    node = stack.pop()
+    result.append(node.val)       # visit
+    node = node.right
+return result</code></pre></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [1,null,2,3]</code> → Output: <code>[1,3,2]</code></p><p>1 has no left side, so visit 1. Then the right subtree: 2's left child 3 first, then 2.</p><button class="btn primary" data-action="example" data-vis="io" data-input="1,null,2,3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>An empty tree has nothing to visit.</p><button class="btn primary" data-action="example" data-vis="io" data-input="">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>root = [1]</code> → Output: <code>[1]</code></p><p>A single node.</p><button class="btn primary" data-action="example" data-vis="io" data-input="1">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="io-input" value="1,null,2,3" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="io">Load</button>
+      <button class="btn" data-action="prev" data-vis="io">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="io">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="io">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="io">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="io-tree"></div>
+    <div class="sec-label" id="io-stacktitle">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="io-stack"></div>
+    <div class="log" id="io-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="io-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="094-inorder-traversal.js"></script>
+</body>
+</html>

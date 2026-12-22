@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 Binary Tree · LeetCode 103 Binary Tree Zigzag Level Order Traversal</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🌳 Binary Tree home</a> › <a href="../index.html#problems">Problems</a> › 103</p>
+    <h1>🌳 Binary Tree Zigzag Level Order Traversal</h1>
+    <p class="subtitle">LeetCode 103 · read it, open the examples, then watch the recursion run</p>
+  </header>
+
+  <section class="panel active card" id="panel-zz">
+    <h2>103 · Binary Tree Zigzag Level Order Traversal <span class="badge ends">🌊 BFS · reverse every other level</span></h2>
+    <p class="meta">
+      <a class="lc-link" href="https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/" target="_blank" rel="noopener">🔗 LeetCode 103</a>
+      <span class="diff medium">Medium</span>
+    </p>
+    <p class="desc">Level order again, but <strong>alternate the direction</strong>: level 0 left to right, level 1 right to left, level 2 left to right, and so on.</p>
+    <ol class="steps"><li>Run the normal level-order loop with a queue.</li><li>After building one <code>level</code>, check its index: <code>len(result) % 2 == 1</code> means an odd level.</li><li>For an odd level, <code>level.reverse()</code>.</li><li>Append it to <code>result</code>. The queue itself never changes order. 🎯</li></ol>
+    <details class="code-block">
+      <summary>Python solution</summary>
+<pre><code data-py>from collections import deque
+
+class Solution:
+    def zigzagLevelOrder(self, root: Optional[TreeNode]) -&gt; List[List[int]]:
+        if not root:
+            return []
+        result, queue = [], deque([root])
+        while queue:
+            level = []
+            for _ in range(len(queue)):
+                node = queue.popleft()
+                level.append(node.val)
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+            if len(result) % 2 == 1:             # odd level: right to left
+                level.reverse()
+            result.append(level)
+        return result</code></pre>
+    </details>
+    <details class="why">
+      <summary>Why reverse the list, not the queue?</summary>
+      <div class="inner"><p>The queue must keep visiting nodes left to right so the next level is built in the right order. Only the <em>output</em> of an odd level is flipped. Reversing a list of size <code>k</code> costs <code>O(k)</code>, so the total stays <code>O(n)</code>.</p></div>
+    </details>
+    <details class="examples">
+      <summary>LeetCode examples (click to load them in the visualizer)</summary>
+      <div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>root = [3,9,20,null,null,15,7]</code> → Output: <code>[[3],[20,9],[15,7]]</code></p><p>Three levels: the root, then 9 and 20, then 15 and 7.</p><button class="btn primary" data-action="example" data-vis="zz" data-input="3,9,20,null,null,15,7">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>root = [1]</code> → Output: <code>[[1]]</code></p><p>A single node is one level.</p><button class="btn primary" data-action="example" data-vis="zz" data-input="1">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>root = []</code> → Output: <code>[]</code></p><p>An empty tree has no levels.</p><button class="btn primary" data-action="example" data-vis="zz" data-input="">▶ Try in visualizer</button></div></div>
+    </details>
+    <div class="controls">
+      <label>root (level order, null = missing):
+        <input type="text" id="zz-input" value="3,9,20,null,null,15,7" />
+      </label>
+      <button class="btn primary" data-action="load" data-vis="zz">Load</button>
+      <button class="btn" data-action="prev" data-vis="zz">◀ Prev</button>
+      <button class="btn" data-action="play" data-vis="zz">▶ Play</button>
+      <button class="btn" data-action="next" data-vis="zz">Next ▶</button>
+      <button class="btn" data-action="reset" data-vis="zz">⟲ Reset</button>
+    </div>
+    
+    <div class="legend">yellow = current node · blue = nodes waiting on the call stack · green = finished · orange = the step being explained</div>
+    <div class="sec-label">🌳 Tree</div>
+    <div class="stage tree-stage" id="zz-tree"></div>
+    <div class="sec-label" id="zz-stacktitle">📬 queue (front on the left)</div>
+    <div class="stackbox" id="zz-stack"></div>
+    <div class="log" id="zz-log"></div>
+    <div class="sec-label">📤 levels</div>
+    <div class="found" id="zz-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">Binary Tree series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="103-zigzag-level-order.js"></script>
+</body>
+</html>
