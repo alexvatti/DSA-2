@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 1D DP · LeetCode 70 Climbing Stairs</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🧠 1D DP home</a> › <a href="../index.html#problems">Problems</a> › 70</p>
+    <h1>🧠 Climbing Stairs</h1>
+    <p class="subtitle">LeetCode 70 · read it, open the examples, then watch the DP run</p>
+  </header>
+
+  <section class="panel active card" id="panel-io">
+    <h2>70 · Climbing Stairs <span class="badge same">🧠 count ways</span></h2>
+    <p class="meta"><a class="lc-link" href="https://leetcode.com/problems/climbing-stairs/" target="_blank" rel="noopener">🔗 LeetCode 70</a> <span class="diff easy">Easy</span></p>
+    <p class="desc">Climb <strong>1 or 2</strong> steps at a time. Count the ways to reach the top.</p>
+    <ol class="steps"><li>Base: one way for step 0 and step 1.</li><li>The last move came from i-1 or i-2.</li><li>Add both counts.</li><li>Return dp[n]. 🎯</li></ol>
+    <details class="code-block"><summary>Python solution: top-down (memoization)</summary>
+<pre><code data-py>def climbStairs(n):
+    memo = {}
+    def solve(i):
+        if i &lt;= 1: return 1
+        if i not in memo:
+            memo[i] = solve(i-1) + solve(i-2)
+        return memo[i]
+    return solve(n)</code></pre></details>
+    <details class="code-block"><summary>Python solution: bottom-up (tabulation)</summary>
+<pre><code data-py>def climbStairs(n):
+    dp = [1] * (n+1)
+    for i in range(2, n+1):
+        dp[i] = dp[i-1] + dp[i-2]
+    return dp[n]</code></pre></details>
+    <details class="why"><summary>Why it matters, and the DP state</summary><div class="inner"><p>It is Fibonacci with different base cases. Time O(n).</p><p>dp[i] = ways to reach step i = dp[i-1] + dp[i-2]</p></div></details>
+    <details class="examples"><summary>LeetCode examples (click to load them in the visualizer)</summary><div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>n = 2</code> → Output: <code>2</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="2">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>n = 3</code> → Output: <code>3</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="3">▶ Try in visualizer</button></div><div class="ex"><h4>Example 3</h4><p>Input: <code>n = 5</code> → Output: <code>8</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="5">▶ Try in visualizer</button></div></div></details>
+    <div class="filters"><button class="chip on" data-mode="top">🔁 Top-down</button><button class="chip" data-mode="bottom">🧱 Bottom-up</button></div>
+    <div class="controls"><label>input: <input type="text" id="io-input" value="5" /></label><button class="btn primary" data-action="load" data-vis="io">Load</button><button class="btn" data-action="prev" data-vis="io">◀ Prev</button><button class="btn" data-action="play" data-vis="io">▶ Play</button><button class="btn" data-action="next" data-vis="io">Next ▶</button><button class="btn" data-action="reset" data-vis="io">⟲ Reset</button></div>
+    <div class="legend">yellow = current state · green = solved · ? = not solved yet</div>
+    <div class="sec-label">📊 DP table</div>
+    <div class="stage dp-row" id="io-strip"></div>
+    <div class="sec-label">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="io-stack"></div>
+    <div class="log" id="io-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="io-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">1D DP series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script>const problems = [];</script>
+  <script src="70-climbing-stairs.js"></script>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/dp.js"></script>
+</body>
+</html>

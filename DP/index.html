@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 1D DP — Home</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>🧠 1D Dynamic Programming</h1>
+    <p class="subtitle">Start here. Learn the concepts, then pick a LeetCode problem.</p>
+  </header>
+  <section class="intro card">
+    <h2>🤔 When do we reach for DP?</h2>
+    <p>DP solves each small problem <strong>once</strong>, saves the answer, and builds bigger answers from it.</p>
+    <div class="info-cards">
+      <div class="info-card when"><h3>✅ When to use it</h3><p>Count ways, or find a <strong>minimum</strong> or <strong>maximum</strong>, when subproblems repeat.</p></div>
+      <div class="info-card idea"><h3>💡 Key idea</h3><p>Define the state, write the formula, set the base case.</p></div>
+      <div class="info-card spot"><h3>🔍 How to spot it</h3><p>Words like <strong>"how many ways"</strong>, <strong>"minimum cost"</strong>, <strong>"maximum amount"</strong>.</p></div>
+    </div>
+    <div class="style-grid">
+      <div class="style-box"><h3>🔁 Top-down (memoization)</h3><p>Start at n, recurse to the base, save each answer.</p><div class="mini-demo"><span class="mini-cell">5</span><span class="mini-cell">4</span><span class="mini-cell">3</span><span class="mini-cell">2</span><span class="mini-cell">1</span></div><p class="use-case">recursion + cache</p></div>
+      <div class="style-box"><h3>🧱 Bottom-up (tabulation)</h3><p>Start at the base, fill the table up to n.</p><div class="mini-demo"><span class="mini-cell">1</span><span class="mini-cell">2</span><span class="mini-cell">3</span><span class="mini-cell">4</span><span class="mini-cell">5</span></div><p class="use-case">loop + table</p></div>
+    </div>
+  </section>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="problems">🧩 Problems</button>
+    <button class="tab" data-tab="concepts">📚 Concepts</button>
+  </nav>
+  <section class="panel active card" id="panel-problems">
+    <h2>🧩 LeetCode problems</h2>
+    <p class="desc"><strong>Suggested order:</strong> 509 → 70 → 746 → 121 → 392 → 198</p>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Find a problem: number, name or pattern…" />
+      <button class="chip on" data-diff="all">All</button>
+      <button class="chip" data-diff="easy">Easy</button>
+      <button class="chip" data-diff="medium">Medium</button>
+      <button class="chip" data-diff="hard">Hard</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="plist"></div>
+    <div class="howto"><strong>➕ Adding a problem</strong>
+      <ol><li>Copy a problem <code>.html</code> and its <code>.js</code>, rename both, edit the text, code and script name.</li>
+      <li>Add one line to <code>PROBLEMS</code> in <code>assets/data.js</code>.</li></ol></div>
+  </section>
+  <section class="panel card concept-list" id="panel-concepts">
+    <h2>📚 DP concepts</h2>
+    <article class="card">
+<h2>1. What is DP?</h2>
+<p>Solve a small problem <b>once</b>, save the answer, and reuse it.</p>
+<p>You need both of these:</p>
+<ul>
+<li><b>Repeating subproblems:</b> fib(5) asks for fib(3) more than once.</li>
+<li><b>Optimal substructure:</b> the big answer comes from small answers.</li>
+</ul>
+</article><article class="card">
+<h2>2. Four steps for every problem</h2>
+<p>Example: Climbing Stairs.</p>
+<ol>
+<li><b>State:</b> dp[i] = ways to reach step i.</li>
+<li><b>Formula:</b> dp[i] = dp[i-1] + dp[i-2].</li>
+<li><b>Base case:</b> dp[0] = 1, dp[1] = 1.</li>
+<li><b>Answer:</b> dp[n].</li>
+</ol>
+</article><article class="card">
+<h2>3. Top-down (memoization)</h2>
+<p>Start at n, go down to the base case, and save each answer.</p>
+<pre><code data-py>memo = {}
+def solve(i):
+    if i <= 1: return 1
+    if i not in memo:
+        memo[i] = solve(i-1) + solve(i-2)
+    return memo[i]</code></pre>
+</article><article class="card">
+<h2>4. Bottom-up (tabulation)</h2>
+<p>Start at the base case and fill a table up to n.</p>
+<pre><code data-py>dp = [1] * (n+1)
+for i in range(2, n+1):
+    dp[i] = dp[i-1] + dp[i-2]</code></pre>
+</article><article class="card">
+<h2>5. Which one to use?</h2>
+<ul>
+<li><b>Top-down:</b> easier to write from recursion. Deep inputs can hit Python's recursion limit.</li>
+<li><b>Bottom-up:</b> no recursion, and often less memory.</li>
+</ul>
+</article><article class="card">
+<h2>6. DP vs backtracking</h2>
+<ul>
+<li><b>Backtracking:</b> list the actual choices, such as every way to climb.</li>
+<li><b>DP:</b> find a count or the best value, such as how many ways.</li>
+</ul>
+</article>
+  </section>
+  <footer class="site-footer">1D DP series</footer>
+  <script src="assets/data.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>

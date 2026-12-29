@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 1D DP · LeetCode 121 Best Time to Buy and Sell Stock</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <p class="crumbs"><a href="../index.html">🧠 1D DP home</a> › <a href="../index.html#problems">Problems</a> › 121</p>
+    <h1>🧠 Best Time to Buy and Sell Stock</h1>
+    <p class="subtitle">LeetCode 121 · read it, open the examples, then watch the DP run</p>
+  </header>
+
+  <section class="panel active card" id="panel-io">
+    <h2>121 · Best Time to Buy and Sell Stock <span class="badge same">🧠 track the minimum</span></h2>
+    <p class="meta"><a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener">🔗 LeetCode 121</a> <span class="diff easy">Easy</span></p>
+    <p class="desc">Buy once, sell <strong>later</strong>, and get the largest profit.</p>
+    <ol class="steps"><li>Track the lowest price so far.</li><li>Profit today = price - lowest.</li><li>Keep the best profit.</li><li>Return best. 🎯</li></ol>
+    <details class="code-block"><summary>Python solution: top-down (memoization)</summary>
+<pre><code data-py>def maxProfit(prices):
+    memo = {}
+    def solve(i):      # (lowest, best) up to day i
+        if i == 0: return prices[0], 0
+        if i not in memo:
+            low, best = solve(i-1)
+            low = min(low, prices[i])
+            memo[i] = (low, max(best, prices[i] - low))
+        return memo[i]
+    return solve(len(prices)-1)[1]</code></pre></details>
+    <details class="code-block"><summary>Python solution: bottom-up (tabulation)</summary>
+<pre><code data-py>def maxProfit(prices):
+    dp = [(prices[0], 0)] * len(prices)
+    for i in range(1, len(prices)):
+        low, best = dp[i-1]
+        low = min(low, prices[i])
+        dp[i] = (low, max(best, prices[i] - low))
+    return dp[-1][1]</code></pre></details>
+    <details class="why"><summary>Why it matters, and the DP state</summary><div class="inner"><p>One pass with two variables gives O(n) time and O(1) space.</p><p>dp[i] = (lowest price, best profit) up to day i, shown in each cell as low|best. It only needs dp[i-1].</p></div></details>
+    <details class="examples"><summary>LeetCode examples (click to load them in the visualizer)</summary><div class="inner"><div class="ex"><h4>Example 1</h4><p>Input: <code>prices = [7,1,5,3,6,4]</code> → Output: <code>5</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="7,1,5,3,6,4">▶ Try in visualizer</button></div><div class="ex"><h4>Example 2</h4><p>Input: <code>prices = [7,6,4,3,1]</code> → Output: <code>0</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="7,6,4,3,1">▶ Try in visualizer</button></div></div></details>
+    <div class="filters"><button class="chip on" data-mode="top">🔁 Top-down</button><button class="chip" data-mode="bottom">🧱 Bottom-up</button></div>
+    <div class="controls"><label>input: <input type="text" id="io-input" value="7,1,5,3,6,4" /></label><button class="btn primary" data-action="load" data-vis="io">Load</button><button class="btn" data-action="prev" data-vis="io">◀ Prev</button><button class="btn" data-action="play" data-vis="io">▶ Play</button><button class="btn" data-action="next" data-vis="io">Next ▶</button><button class="btn" data-action="reset" data-vis="io">⟲ Reset</button></div>
+    <div class="legend">yellow = current state · green = solved · ? = not solved yet</div>
+    <div class="sec-label">📊 DP table</div>
+    <div class="stage dp-row" id="io-strip"></div>
+    <div class="sec-label">📚 Call stack (oldest on top, newest at the bottom)</div>
+    <div class="stackbox" id="io-stack"></div>
+    <div class="log" id="io-log"></div>
+    <div class="sec-label">📤 result</div>
+    <div class="found" id="io-res"></div>
+  </section>
+
+  <div class="pager" id="pager"></div>
+  <footer class="site-footer">1D DP series · <a href="../index.html#problems">back to all problems</a></footer>
+
+  <script>const problems = [];</script>
+  <script src="121-buy-sell-stock.js"></script>
+  <script src="../assets/data.js"></script>
+  <script src="../assets/pager.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script src="../assets/dp.js"></script>
+</body>
+</html>

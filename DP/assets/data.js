@@ -1,0 +1,8 @@
+const PROBLEMS = [
+  {"n": 509, "title": "Fibonacci Number", "diff": "easy", "pattern": "add the two before", "blurb": "Each number is the sum of the two before it.", "file": "leetcode-Problems/509-fibonacci.html", "lc": "https://leetcode.com/problems/fibonacci-number/"},
+  {"n": 70, "title": "Climbing Stairs", "diff": "easy", "pattern": "count ways", "blurb": "Climb 1 or 2 steps at a time. Count the ways to reach the top.", "file": "leetcode-Problems/70-climbing-stairs.html", "lc": "https://leetcode.com/problems/climbing-stairs/"},
+  {"n": 746, "title": "Min Cost Climbing Stairs", "diff": "easy", "pattern": "minimum cost", "blurb": "Pay cost[i] to leave step i. Reach the top as cheaply as possible.", "file": "leetcode-Problems/746-min-cost-stairs.html", "lc": "https://leetcode.com/problems/min-cost-climbing-stairs/"},
+  {"n": 121, "title": "Best Time to Buy and Sell Stock", "diff": "easy", "pattern": "track the minimum", "blurb": "Buy once, sell later, and get the largest profit.", "file": "leetcode-Problems/121-buy-sell-stock.html", "lc": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"},
+  {"n": 392, "title": "Is Subsequence", "diff": "easy", "pattern": "match in order", "blurb": "Can s be made by deleting letters from t?", "file": "leetcode-Problems/392-is-subsequence.html", "lc": "https://leetcode.com/problems/is-subsequence/"},
+  {"n": 198, "title": "House Robber", "diff": "medium", "pattern": "take or skip", "blurb": "Rob the most money without robbing adjacent houses.", "file": "leetcode-Problems/198-house-robber.html", "lc": "https://leetcode.com/problems/house-robber/"},
+];
