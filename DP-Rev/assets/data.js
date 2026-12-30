@@ -1,0 +1,10 @@
+const GROUPS = [["1D","1D DP"],["Subsequences","DP on Subsequences"],["Strings","DP on Strings"],["Stack","DP on Stack"],["Grid","DP on 2D / 3D"]];
+const PROBLEMS = [
+  {"n": 509, "title": "Fibonacci Number", "group": "1D", "diff": "easy", "blurb": "Each number is the sum of the two before it. Return F(n).", "file": "leetcode-Problems/509-fibonacci.html", "lc": "https://leetcode.com/problems/fibonacci-number/"},
+  {"n": 70, "title": "Climbing Stairs", "group": "1D", "diff": "easy", "blurb": "Climb 1 or 2 steps at a time. Count the ways to reach step n.", "file": "leetcode-Problems/070-climbing-stairs.html", "lc": "https://leetcode.com/problems/climbing-stairs/"},
+  {"n": 121, "title": "Best Time to Buy and Sell Stock", "group": "1D", "diff": "easy", "blurb": "Buy once, sell later. Return the largest profit. Each result is shown as low|best.", "file": "leetcode-Problems/121-buy-sell-stock.html", "lc": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"},
+  {"n": 198, "title": "House Robber", "group": "1D", "diff": "medium", "blurb": "Pick or not pick each house. Two adjacent houses cannot both be robbed.", "file": "leetcode-Problems/198-house-robber.html", "lc": "https://leetcode.com/problems/house-robber/"},
+  {"n": 213, "title": "House Robber II", "group": "1D", "diff": "medium", "blurb": "Houses are in a circle, so the first and last are neighbours. Solve twice: without the last, then without the first.", "file": "leetcode-Problems/213-house-robber-ii.html", "lc": "https://leetcode.com/problems/house-robber-ii/"},
+  {"n": "GFG", "title": "Frog Jump (GFG)", "group": "1D", "diff": "easy", "blurb": "A frog jumps 1 or 2 stairs. A jump costs the height difference. Find the minimum cost to reach the last stair.", "file": "leetcode-Problems/frog-jump.html", "lc": "https://www.geeksforgeeks.org/problems/geek-jump/1"},
+  {"n": 392, "title": "Is Subsequence", "group": "Subsequences", "diff": "easy", "blurb": "Is s a subsequence of t? Input is s,t. Each result is the number of letters matched.", "file": "leetcode-Problems/392-is-subsequence.html", "lc": "https://leetcode.com/problems/is-subsequence/"},
+];

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🧠 DP · House Robber</title><link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+<p class="crumbs"><a href="../index.html">🧠 DP home</a> › 1D › 198</p>
+<h1>🧠 House Robber</h1><p class="subtitle">Read it, then watch the recursion tree grow</p>
+</header>
+<section class="panel active card" id="panel-io">
+<h2>House Robber <span class="badge same">1D</span></h2>
+<p class="meta"><a class="lc-link" href="https://leetcode.com/problems/house-robber/" target="_blank" rel="noopener">🔗 Problem</a> <span class="diff medium">Medium</span></p>
+<p class="desc">Pick or not pick each house. Two adjacent houses cannot both be robbed.</p>
+<h3>🪜 Easy steps first</h3><ol class="steps"><li>At each house: pick or not pick.</li><li>Pick = this money + best up to two houses back.</li><li>Not pick = best up to the previous house.</li><li>Take the bigger one.</li></ol>
+<details class="code-block" open><summary>Python: top-down (memoization)</summary><pre><code data-py id="code-top"></code></pre></details>
+<details class="code-block"><summary>Python: bottom-up (tabulation)</summary><pre><code data-py id="code-bottom"></code></pre></details>
+<details class="examples"><summary>Example</summary><div class="inner"><p>Input <code>2,7,9,3,1</code> → Output <code>12</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="2,7,9,3,1">▶ Try in visualizer</button></div></details>
+<div class="filters"><button class="chip on" data-mode="top">🔁 Top-down</button><button class="chip" data-mode="bottom">🧱 Bottom-up</button></div>
+<div class="controls"><label>input: <input type="text" id="io-input" value="2,7,9,3,1" /></label><button class="btn" data-action="load" data-vis="io">Load</button><button class="btn" data-action="prev" data-vis="io">◀ Prev</button><button class="btn" data-action="play" data-vis="io">▶ Play</button><button class="btn" data-action="next" data-vis="io">Next ▶</button><button class="btn" data-action="reset" data-vis="io">⟲ Reset</button><button class="btn primary" id="full">🌳 Full tree</button></div>
+<div class="legend">green = base case · blue = stored or memo hit · white = waiting · orange border = current step</div>
+<div class="sec-label">🌳 Recursion tree (top-down)</div><div class="stage rtree" id="io-tree"></div>
+<div class="sec-label">📊 DP table</div><div class="stage dp-row" id="io-strip"></div>
+<div class="log" id="io-log"></div>
+<div class="sec-label">📤 result</div><div class="found" id="io-res"></div>
+</section>
+<div class="pager" id="pager"></div>
+<footer class="site-footer"><a href="../index.html#problems">back to all problems</a></footer>
+<script src="198-house-robber.js"></script><script src="../assets/data.js"></script><script src="../assets/pager.js"></script><script src="../assets/shared.js"></script><script src="../assets/dp.js"></script>
+</body>
+</html>

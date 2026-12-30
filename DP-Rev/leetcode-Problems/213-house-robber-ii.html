@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🧠 DP · House Robber II</title><link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+<p class="crumbs"><a href="../index.html">🧠 DP home</a> › 1D › 213</p>
+<h1>🧠 House Robber II</h1><p class="subtitle">Read it, then watch the recursion tree grow</p>
+</header>
+<section class="panel active card" id="panel-io">
+<h2>House Robber II <span class="badge same">1D</span></h2>
+<p class="meta"><a class="lc-link" href="https://leetcode.com/problems/house-robber-ii/" target="_blank" rel="noopener">🔗 Problem</a> <span class="diff medium">Medium</span></p>
+<p class="desc">Houses are in a circle, so the first and last are neighbours. Solve twice: without the last, then without the first.</p>
+<h3>🪜 Easy steps first</h3><ol class="steps"><li>Circle means the first and last houses are neighbours.</li><li>So you can never rob both of them.</li><li>Run 1: remove the last house (houses 1 to n-1).</li><li>Run 2: remove the first house (houses 2 to n).</li><li>Each run is a straight line: solve it like House Robber.</li><li>Answer = the bigger of the two.</li></ol><p>Example <code>[2,3,2]</code>: run 1 uses <code>[2,3]</code> → 3. Run 2 uses <code>[3,2]</code> → 3. Answer 3, not 4, because the two 2s are neighbours.</p>
+<details class="code-block" open><summary>Python: top-down (memoization)</summary><pre><code data-py id="code-top"></code></pre></details>
+<details class="code-block"><summary>Python: bottom-up (tabulation)</summary><pre><code data-py id="code-bottom"></code></pre></details>
+<details class="examples"><summary>Example</summary><div class="inner"><p>Input <code>1,2,3,1</code> → Output <code>4</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="1,2,3,1">▶ Try in visualizer</button></div></details>
+<div class="filters"><button class="chip on" data-mode="top">🔁 Top-down</button><button class="chip" data-mode="bottom">🧱 Bottom-up</button></div>
+<div class="controls"><label>input: <input type="text" id="io-input" value="1,2,3,1" /></label><button class="btn" data-action="load" data-vis="io">Load</button><button class="btn" data-action="prev" data-vis="io">◀ Prev</button><button class="btn" data-action="play" data-vis="io">▶ Play</button><button class="btn" data-action="next" data-vis="io">Next ▶</button><button class="btn" data-action="reset" data-vis="io">⟲ Reset</button><button class="btn primary" id="full">🌳 Full tree</button></div>
+<div class="legend">green = base case · blue = stored or memo hit · white = waiting · orange border = current step</div>
+<div class="sec-label">🌳 Recursion tree (top-down)</div><div class="stage rtree" id="io-tree"></div>
+<div class="sec-label">📊 DP table</div><div class="stage dp-row" id="io-strip"></div>
+<div class="log" id="io-log"></div>
+<div class="sec-label">📤 result</div><div class="found" id="io-res"></div>
+</section>
+<div class="pager" id="pager"></div>
+<footer class="site-footer"><a href="../index.html#problems">back to all problems</a></footer>
+<script src="213-house-robber-ii.js"></script><script src="../assets/data.js"></script><script src="../assets/pager.js"></script><script src="../assets/shared.js"></script><script src="../assets/dp.js"></script>
+</body>
+</html>
