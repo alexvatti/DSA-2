@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🧠 DP · 188 Buy and Sell Stock IV</title><link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+<p class="crumbs"><a href="../index.html">🧠 DP home</a> › DP on Stocks › 188</p>
+<h1>🧠 188. Best Time to Buy and Sell Stock IV</h1><p class="subtitle">Read it, then watch the recursion tree grow</p>
+</header>
+<section class="panel active card" id="panel-io">
+<h2>188. Best Time to Buy and Sell Stock IV <span class="badge same">DP on Stocks</span></h2>
+<p class="meta"><a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/" target="_blank" rel="noopener">🔗 Problem</a> <span class="diff hard">Hard</span></p>
+<p class="desc">Make at most k transactions, selling before you buy again. Find the maximum profit.</p>
+<h3>🪜 Easy steps first</h3><ol class="steps"><li><b>index</b> is the day. <b>buy</b> = 1 means no share, 0 means you have one.</li><li><b>limit</b> is how many transactions are left. Start with k.</li><li>Return 0 when the days end or limit is 0.</li><li>No share: buy or skip. Have a share: sell or hold. Keep the bigger one.</li><li>limit goes down by 1 only when you <b>sell</b>.</li><li>Save each answer in dp[index][buy][limit].</li></ol>
+<p><b>123 vs 188:</b> 123 fixes the limit at 2. Here it is k.</p>
+<p>In the visualizer, the first input number is <b>k</b>. Each box is one day's row, solved from the last day back. It shows <code>sell|buy</code> for limit 1 to k, and the last number of the final row is the answer.</p>
+<details class="code-block" open><summary>Python: top-down (memoization)</summary><pre><code data-py id="code-top"></code></pre></details>
+<details class="code-block"><summary>Python: bottom-up (tabulation)</summary><pre><code data-py id="code-bottom"></code></pre></details>
+<details class="examples"><summary>Example</summary><div class="inner"><p>Input <code>2,3,2,6,5,0,3</code> → Output <code>7</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="2,3,2,6,5,0,3">▶ Try in visualizer</button></div></details>
+<div class="filters"><button class="chip on" data-mode="top">🔁 Top-down</button><button class="chip" data-mode="bottom">🧱 Bottom-up</button></div>
+<div class="controls"><label>input (k first, then prices): <input type="text" id="io-input" value="2,3,2,6,5,0,3" /></label><button class="btn" data-action="load" data-vis="io">Load</button><button class="btn" data-action="prev" data-vis="io">◀ Prev</button><button class="btn" data-action="play" data-vis="io">▶ Play</button><button class="btn" data-action="next" data-vis="io">Next ▶</button><button class="btn" data-action="reset" data-vis="io">⟲ Reset</button><button class="btn primary" id="full">🌳 Full tree</button></div>
+<div class="legend">green = base case · blue = stored or memo hit · white = waiting · orange border = current step</div>
+<div class="sec-label">🌳 Recursion tree (top-down)</div><div class="stage rtree" id="io-tree"></div>
+<div class="sec-label">📊 DP table</div><div class="stage dp-row" id="io-strip"></div>
+<div class="log" id="io-log"></div>
+<div class="sec-label">📤 result</div><div class="found" id="io-res"></div>
+</section>
+<div class="pager" id="pager"></div>
+<footer class="site-footer"><a href="../index.html#problems">back to all problems</a></footer>
+<script src="188-buy-sell-stock-iv.js"></script><script src="../assets/data.js"></script><script src="../assets/pager.js"></script><script src="../assets/shared.js"></script><script src="../assets/dp.js"></script>
+</body>
+</html>

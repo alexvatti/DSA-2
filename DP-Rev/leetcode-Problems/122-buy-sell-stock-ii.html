@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🧠 DP · 122 Buy and Sell Stock II</title><link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+<p class="crumbs"><a href="../index.html">🧠 DP home</a> › DP on Stocks › 122</p>
+<h1>🧠 122. Best Time to Buy and Sell Stock II</h1><p class="subtitle">Read it, then watch the recursion tree grow</p>
+</header>
+<section class="panel active card" id="panel-io">
+<h2>122. Best Time to Buy and Sell Stock II <span class="badge same">DP on Stocks</span></h2>
+<p class="meta"><a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" target="_blank" rel="noopener">🔗 Problem</a> <span class="diff medium">Medium</span></p>
+<p class="desc">Buy and sell as many times as you like, holding at most one share. Find the maximum profit.</p>
+
+<h3>🔀 How it differs from 121</h3><p>121 allows one buy and one sell. 122 allows many, so you collect every rise.</p>
+<h3>🪜 Easy steps first</h3><ol class="steps"><li>Each day, ask one question: do I have a share?</li><li><b>No share</b> (buy = 1): buy today, or skip. Buying costs the price, so subtract it.</li><li><b>Have a share</b> (buy = 0): sell today, or hold. Selling earns the price, so add it.</li><li>Try both choices and keep the bigger one.</li><li>After the last day, the profit left to make is 0.</li></ol>
+<p><b>Example</b> <code>[1, 5]</code>: buy at 1 (-1), then sell at 5 (+5). Profit = 4.</p>
+<p><b>Visualizer:</b> each box is one day's row, solved from the last day back. It shows <code>sell|buy</code>, and the last number of the final row is the answer.</p>
+<details class="code-block" open><summary>Python: top-down (memoization)</summary><pre><code data-py id="code-top"></code></pre></details>
+<details class="code-block"><summary>Python: bottom-up (tabulation)</summary><pre><code data-py id="code-bottom"></code></pre></details>
+<details class="examples"><summary>Example</summary><div class="inner"><p>Input <code>7,1,5,3,6,4</code> → Output <code>7</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="7,1,5,3,6,4">▶ Try in visualizer</button></div></details>
+<div class="filters"><button class="chip on" data-mode="top">🔁 Top-down</button><button class="chip" data-mode="bottom">🧱 Bottom-up</button></div>
+<div class="controls"><label>input: <input type="text" id="io-input" value="7,1,5,3,6,4" /></label><button class="btn" data-action="load" data-vis="io">Load</button><button class="btn" data-action="prev" data-vis="io">◀ Prev</button><button class="btn" data-action="play" data-vis="io">▶ Play</button><button class="btn" data-action="next" data-vis="io">Next ▶</button><button class="btn" data-action="reset" data-vis="io">⟲ Reset</button><button class="btn primary" id="full">🌳 Full tree</button></div>
+<div class="legend">green = base case · blue = stored or memo hit · white = waiting · orange border = current step</div>
+<div class="sec-label">🌳 Recursion tree (top-down)</div><div class="stage rtree" id="io-tree"></div>
+<div class="sec-label">📊 DP table</div><div class="stage dp-row" id="io-strip"></div>
+<div class="log" id="io-log"></div>
+<div class="sec-label">📤 result</div><div class="found" id="io-res"></div>
+</section>
+<div class="pager" id="pager"></div>
+<footer class="site-footer"><a href="../index.html#problems">back to all problems</a></footer>
+<script src="122-buy-sell-stock-ii.js"></script><script src="../assets/data.js"></script><script src="../assets/pager.js"></script><script src="../assets/shared.js"></script><script src="../assets/dp.js"></script>
+</body>
+</html>
