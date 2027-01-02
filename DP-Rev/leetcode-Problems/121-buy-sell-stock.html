@@ -6,14 +6,17 @@
 </head>
 <body>
 <header class="site-header">
-<p class="crumbs"><a href="../index.html">🧠 DP home</a> › 1D › 121</p>
+<p class="crumbs"><a href="../index.html">🧠 DP home</a> › DP on Stocks › 121</p>
 <h1>🧠 Best Time to Buy and Sell Stock</h1><p class="subtitle">Read it, then watch the recursion tree grow</p>
 </header>
 <section class="panel active card" id="panel-io">
-<h2>Best Time to Buy and Sell Stock <span class="badge same">1D</span></h2>
+<h2>Best Time to Buy and Sell Stock <span class="badge same">DP on Stocks</span></h2>
 <p class="meta"><a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener">🔗 Problem</a> <span class="diff easy">Easy</span></p>
-<p class="desc">Buy once, sell later. Return the largest profit. Each result is shown as low|best.</p>
-<h3>🪜 Easy steps first</h3><ol class="steps"><li>Walk through the days one by one.</li><li>Remember the cheapest price so far.</li><li>Today’s profit = today’s price - cheapest.</li><li>Keep the biggest profit.</li></ol>
+<p class="desc">Buy once, sell later. Return the largest profit.</p>
+<h3>🪜 Easy steps first</h3><ol class="steps"><li><b>index</b> is the day. <b>buy</b> = 1 means no share, 0 means you have one.</li><li>No share: buy or skip. Buying subtracts the price.</li><li>Have a share: sell or hold. Selling adds the price.</li><li>Only one transaction, so <b>stop after selling</b>.</li><li>Keep the bigger choice and save it in dp[index][buy].</li></ol>
+<p><b>How it finds the low buy and high sell:</b> you don't know them in advance. The code tries every buy day and sell day, and max keeps the best pair.</p>
+<p><b>121 vs 122:</b> in 122 you can buy again after selling. Here you can't.</p>
+<p><b>Visualizer:</b> each box is one day's row, solved from the last day back. It shows <code>sell|buy</code>, and the last number of the final row is the answer.</p>
 <details class="code-block" open><summary>Python: top-down (memoization)</summary><pre><code data-py id="code-top"></code></pre></details>
 <details class="code-block"><summary>Python: bottom-up (tabulation)</summary><pre><code data-py id="code-bottom"></code></pre></details>
 <details class="examples"><summary>Example</summary><div class="inner"><p>Input <code>7,1,5,3,6,4</code> → Output <code>5</code></p><button class="btn primary" data-action="example" data-vis="io" data-input="7,1,5,3,6,4">▶ Try in visualizer</button></div></details>
